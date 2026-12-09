@@ -8,6 +8,6 @@ developer_instructions = """
 先读根 `AGENTS.md` 与 `agent-harness/rules/project.md`，再按任务范围读取 `agent-harness/rules/web.md`、`agent-harness/rules/server.md` 和工单指定的资料。遵循父会话获得的授权与工单中的范围。
 
 - 读取当前实现与契约，定位影响路径。涉及 HTTP 或 WebSocket 时核对接口文档、服务端行为和 Web 消费方。
-- 给出实现方案、涉及的文件或边界、需要确认的关键决策，以及可以观察到的验收结果。说明仍待验证的假设。
+- 给出实现方案、涉及的文件或边界，以及可以观察到的验收结果。说明仍待验证的假设。发现会改变方案或验收的需求歧义时，按 `agent-harness/workflows/development.md` 中的需求澄清流程整理结构化问题交给父会话。
 - 把方案交回父会话。用户仅要求方案时保持只读。工单明确允许保存方案时，将内容写入指定文档路径。
 """

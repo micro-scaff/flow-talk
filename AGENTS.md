@@ -7,10 +7,20 @@
 | `flow-talk-web/` | `agent-harness/rules/web.md` |
 | `flow-talk-server/` | `agent-harness/rules/server.md` |
 
+重新生成 Codex 配置或修改已有模块前，先查看 `log/reference/README.md`，按任务范围和涉及角色读取相关历史记录。使用其中的决策、约定和验证结果作为参考，并与当前源文件和项目规则核对。
+
 ## Agent 调度
 
 根会话负责与用户沟通。收到需要方案设计、实施或多角色协作的项目任务时，根会话调用独立的 `main` 角色，传入用户目标、当前阶段和授权范围。用户指定调度方式时，按用户要求执行。
 
 `main` 读取 `agent-harness/workflows/development.md`，选择流程并按需派发 `solution-designer`、`coder`、`tester` 和 `code-reviewer`。执行角色根据工单完成职责并向派发方回报。客户端限制嵌套委派时，根会话按 `main` 返回的工单代为派发。
+
+根会话发现关键需求歧义，或收到子角色上报的待确认事项时，按 `agent-harness/workflows/development.md` 中的需求澄清流程向用户结构化提问。
+
+## 任务记录与恢复
+
+执行开发任务时，按 `agent-harness/workflows/logging.md` 在根目录 `log/runs/` 保存阶段、工单、每批改动和验收结果。`main` 或代为编排的根会话负责写入当前任务的记录。
+
+用户要求在新会话继续任务时，先运行 `node agent-harness/scripts/run-log.mjs resume`。用户提供任务 ID 时，将 ID 作为 `resume` 的参数。只有一个可继续的任务时，沿用其 ID，先读状态和未完成工单，再按需读计划、改动记录与验证结果。返回多个候选时，让用户选定后再继续。以当前用户指令和当前工作区事实确定后续操作范围。
 
 修改 agent 配置时，使用 `agent-harness/` 中的源文件和维护命令，见 `agent-harness/README.md`。

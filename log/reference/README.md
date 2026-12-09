@@ -1,0 +1,8 @@
+# Harness 维护记录
+
+| 主题 | 查阅入口 | 主要读者 |
+| --- | --- | --- |
+| 派工与需求澄清 | [澄清与交接](dispatch/clarification.md) · [角色分工](dispatch/roles.md) | 根会话、`main`、执行角色 |
+| 日志与任务恢复 | [设计决定](logging/design.md) · [验证结果](logging/verification.md) | 根会话、`main`、`coder` |
+
+任务验收后，按主题归档可复用的决定与实测证据，并在这里登记入口和适用角色。使用仓库相对链接。原始运行记录留在本地任务目录。[日志和恢复流程](../../agent-harness/workflows/logging.md)

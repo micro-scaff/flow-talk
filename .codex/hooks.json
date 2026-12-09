@@ -1,0 +1,81 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/log.mjs\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/log.mjs\" ] && command -v node >/dev/null 2>&1 && exec node \"$repo_root/agent-harness/hooks/log.mjs\"\nprintf '%s\\n' '{}'",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/log.mjs\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/log.mjs\" ] && command -v node >/dev/null 2>&1 && exec node \"$repo_root/agent-harness/hooks/log.mjs\"\nprintf '%s\\n' '{}'",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/log.mjs\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/log.mjs\" ] && command -v node >/dev/null 2>&1 && exec node \"$repo_root/agent-harness/hooks/log.mjs\"\nprintf '%s\\n' '{}'",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/log.mjs\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/log.mjs\" ] && command -v node >/dev/null 2>&1 && exec node \"$repo_root/agent-harness/hooks/log.mjs\"\nprintf '%s\\n' '{}'",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/log.mjs\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/log.mjs\" ] && command -v node >/dev/null 2>&1 && exec node \"$repo_root/agent-harness/hooks/log.mjs\"\nprintf '%s\\n' '{}'",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/log.mjs\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/log.mjs\" ] && command -v node >/dev/null 2>&1 && exec node \"$repo_root/agent-harness/hooks/log.mjs\"\nprintf '%s\\n' '{}'",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/log.mjs\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/log.mjs\" ] && command -v node >/dev/null 2>&1 && exec node \"$repo_root/agent-harness/hooks/log.mjs\"\nprintf '%s\\n' '{}'",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

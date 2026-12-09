@@ -9,12 +9,26 @@
 | `workflows/` | `main` 的分诊、派工、验证与交付流程。 |
 | `profiles/` | 已核实的测试能力、验证入口和环境条件。 |
 | `skills/` | 完整技能目录，包含 `SKILL.md` 及其引用和展示元数据。 |
+| `hooks/` | Codex 生命周期 Hook 的配置源和日志脚本。 |
+| `scripts/` | 配置同步、校验和任务记录命令。 |
 
 项目 `.codex/config.toml` 为使用 V1 多 Agent 的 Codex 客户端设置两层委派深度，使根会话可调用 `main`，`main` 再调用执行角色。客户端限制嵌套委派时，由根会话代发 `main` 的工单。
 
-修改角色或增删技能后，在仓库根目录运行以下命令。同步生成角色 TOML，并为技能创建相对目录链接。让入口随源文件一起进入 Git，检出后即可由 Codex 发现。`--check` 校验入口与源文件的一致性。
+修改角色、技能入口或 Hook 配置后，在仓库根目录运行以下命令。同步生成角色 TOML、技能相对链接和 `.codex/hooks.json`。入口随源文件一起进入 Git，检出后即可由 Codex 发现。`--check` 校验入口与源文件的一致性，并写入本地校验记录。
 
 ```sh
 node agent-harness/scripts/sync-codex.mjs
 node agent-harness/scripts/sync-codex.mjs --check
+```
+
+## 日志与恢复
+
+生成记录放在 `log/compile/`，Codex 生命周期事件放在 `log/codex/`，每项任务的工单、改动和验证结果放在 `log/runs/<run-id>/`。这些是本地运行记录，由 Git 忽略。重要任务的可复用结论存入 [任务参考](../log/reference/README.md)，随源码提交。使用 `/hooks` 审阅并信任项目 Hook 后，受信任项目的生命周期事件会自动落盘。
+
+在同一检出目录的新会话里，输入「继续上次的任务」或提供任务 ID。也可以用以下命令查看可继续的任务和恢复入口。详细文件与命令见 [日志和恢复流程](workflows/logging.md)。
+
+```sh
+node agent-harness/scripts/run-log.mjs list
+node agent-harness/scripts/run-log.mjs show "$run_id"
+node agent-harness/scripts/run-log.mjs resume "$run_id"
 ```

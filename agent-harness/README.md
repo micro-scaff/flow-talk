@@ -1,6 +1,6 @@
 # Flow Talk Agent Harness
 
-根目录的 `AGENTS.md` 是项目入口。根会话把方案设计、实施和协作任务交给独立的 `main`，由它分诊、派发四个执行角色并汇总结果。Codex 从 `.codex/agents/` 加载角色，从 `.agents/skills/` 加载技能。跨端任务从 Flow Talk 根目录启动会话，验证时进入对应子仓库。
+根目录的 `AGENTS.md` 是项目入口。根会话把方案设计、实施和协作任务交给独立的 `main`，由它分诊、按需派发执行角色并汇总结果。Codex 从 `.codex/agents/` 加载角色，从 `.agents/skills/` 加载技能。跨端任务从 Flow Talk 根目录启动会话，验证时进入对应子仓库。
 
 | 源目录 | 内容 |
 | --- | --- |

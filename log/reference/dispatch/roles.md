@@ -7,6 +7,7 @@
 | 根会话 | 与用户沟通，将目标、当前阶段和授权范围交给 `main`。客户端限制委派时按工单接手派发，将阶段结果交回 `main`。 [项目规则索引](../../../AGENTS.md) |
 | `main` | 选择 Short 或 Standard，派发工单、汇总决定和阶段结果，核对交付证据。 [主编排](../../../agent-harness/agents/main.md) |
 | `solution-designer` | 核对当前实现与契约，交付影响路径、实现方案和可观察的验收条件。 [方案设计](../../../agent-harness/agents/solution-designer.md) |
+| `ui-designer` | 无设计参考时用 `$ui-ux-pro-max` 形成 Web 页面布局、交互及验收要求，交由 `main` 派给实现角色。 [界面设计](../../../agent-harness/agents/ui-designer.md) |
 | `coder` | 在工单范围内实现并校验，逐批回报改动、验证结果及需调整的范围。 [实现](../../../agent-harness/agents/coder.md) |
 | `tester` | 在 `case-design` 设计验收场景，在 `verify` 沿用验收条件执行检查，区分通过、失败、跳过和阻塞。 [测试验证](../../../agent-harness/agents/tester.md) |
 | `code-reviewer` | 只读核对 diff、验收条件和现有契约，回报发现的位置、触发条件及影响。 [代码审查](../../../agent-harness/agents/code-reviewer.md) |

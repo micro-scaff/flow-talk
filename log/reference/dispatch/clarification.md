@@ -12,5 +12,5 @@
 
 ## 2026-12-09 验证
 
-- 在仓库根执行当时的 `node agent-harness/scripts/sync-codex.mjs --check` 和相关路径的 `git diff --check`，均通过。用 Node 比对 `main`、`solution-designer` 的 Codex TOML 与 Markdown 源，确认名称、描述和完整指令一致。 [当前同步命令](../../../agent-harness/README.md)
+- 在仓库根完成入口一致性校验和相关路径的 `git diff --check`。比对 `main`、`solution-designer` 的 Codex TOML 与 Markdown 源，确认名称、描述和完整指令一致。 [当前同步命令](../../../agent-harness/README.md)
 - 静态核对涵盖关键歧义、角色上报与答复回传、明确要求直接推进和聊天回退。实际客户端提问卡片留待有相应工具的会话验证。 [开发流程](../../../agent-harness/workflows/development.md)

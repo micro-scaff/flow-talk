@@ -31,7 +31,7 @@ python3 -B -m unittest discover -s agent-harness/tests -v
 
 生成记录放在 `log/compile/`，Codex 生命周期事件放在 `log/codex/`，每项任务的工单、改动和验证结果放在 `log/runs/<run-id>/`。这些是本地运行记录，由 Git 忽略。重要任务的可复用结论存入 [任务参考](../log/reference/README.md)，随源码提交。使用 `/hooks` 审阅并信任项目 Hook 后，受信任项目的生命周期事件会自动落盘。
 
-升级旧检出后，Python 命令可直接读取已有任务账本和 ID。Hook 命令更换了解释器，客户端提示时通过 `/hooks` 审阅更新后的命令。
+已有任务仍沿用原任务 ID 和 JSONL 账本。任务恢复时以账本为准，可补回缺失的状态、工单和文档。
 
 在同一检出目录的新会话里，输入「继续上次的任务」或提供任务 ID。也可以用以下命令查看可继续的任务和恢复入口。详细文件与命令见 [日志和恢复流程](workflows/logging.md)。
 

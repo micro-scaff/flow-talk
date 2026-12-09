@@ -1,3 +1,1 @@
-# 项目规则索引
-
-## harness-kit
+# harness-kit 项目规则索引

@@ -9,6 +9,17 @@
             "timeout": 3
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/check.py\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/check.py\" ] && command -v python3 >/dev/null 2>&1 && exec python3 -B \"$repo_root/agent-harness/hooks/check.py\"\nprintf '%s\\n' '{}'",
+            "timeout": 10,
+            "statusMessage": "Checking Flow Talk submodules"
+          }
+        ],
+        "matcher": "startup|resume"
       }
     ],
     "UserPromptSubmit": [
@@ -29,6 +40,16 @@
             "type": "command",
             "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/log.py\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/log.py\" ] && command -v python3 >/dev/null 2>&1 && exec python3 \"$repo_root/agent-harness/hooks/log.py\"\nprintf '%s\\n' '{}'",
             "timeout": 3
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || repo_root=\nif [ -n \"$repo_root\" ] && [ ! -f \"$repo_root/agent-harness/hooks/check.py\" ]; then\n  repo_root=$(git -C \"$repo_root\" rev-parse --show-superproject-working-tree 2>/dev/null) || repo_root=\nfi\n[ -n \"$repo_root\" ] && [ -f \"$repo_root/agent-harness/hooks/check.py\" ] && command -v python3 >/dev/null 2>&1 && exec python3 -B \"$repo_root/agent-harness/hooks/check.py\"\nprintf '%s\\n' '{}'",
+            "timeout": 10,
+            "statusMessage": "Checking Flow Talk Codex configuration"
           }
         ]
       }

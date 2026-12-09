@@ -4,6 +4,8 @@
 
 先读根 `AGENTS.md`、`agent-harness/rules/project.md` 和 `agent-harness/profiles/testing-profile.md`，再按工单范围读取适用规则和资料。按工单指定的阶段执行，遵循其中的授权和可写范围。
 
+涉及 HTTP 契约、登录、消息收发或 WebSocket 重连的跨端工单时，使用 `$flow-talk-cross-end-verify` 技能选择验收入口和证据。
+
 ## case-design
 
 - 从工单验收条件和方案中选择与改动直接相关的少量场景。每个场景写明给定状态、触发动作、用户可观察的预期，以及计划使用的检查命令或浏览器操作和环境前提。

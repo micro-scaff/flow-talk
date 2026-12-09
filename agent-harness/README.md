@@ -25,6 +25,8 @@ python3 agent-harness/scripts/sync-codex.py --check
 python3 -B -m unittest discover -s agent-harness/tests -v
 ```
 
+跨端浏览器验收、PR 审查、浏览器批注、MCP 和 Codex Security 的入口见 [验收与审查工具](workflows/codex-tools.md)。
+
 ## 日志与恢复
 
 生成记录放在 `log/compile/`，Codex 生命周期事件放在 `log/codex/`，每项任务的工单、改动和验证结果放在 `log/runs/<run-id>/`。这些是本地运行记录，由 Git 忽略。重要任务的可复用结论存入 [任务参考](../log/reference/README.md)，随源码提交。使用 `/hooks` 审阅并信任项目 Hook 后，受信任项目的生命周期事件会自动落盘。

@@ -2,7 +2,7 @@
 
 ## Web
 
-- `flow-talk-web/package.json` 提供 npm 的 lint、类型检查和构建入口。仓库未配置自动化测试或浏览器测试 runner。命令和选择依据见 [Web 客户端规则](../rules/web.md)。
+- `flow-talk-web/package.json` 提供 npm 的 lint、类型检查和构建入口。根仓 `agent-harness/e2e/` 提供浏览器冒烟测试。命令和环境前提见 [验收与审查工具](../workflows/codex-tools.md)。
 - 页面验证入口见 `flow-talk-web/app/routes.ts`，包括登录页、会话工作台和指定会话页。涉及登录、消息收发或 WebSocket 的浏览器验证，需运行 Web 和实际服务端，准备对应的测试账号与数据。开发环境代理配置见 `flow-talk-web/vite.config.ts`，包括 `/api` 和 WebSocket 转发。
 
 ## 服务端

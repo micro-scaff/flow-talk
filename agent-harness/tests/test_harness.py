@@ -97,7 +97,7 @@ class SyncTests(TemporaryCheckout):
         self.assertEqual(generated["metadata"], legacy["metadata"])
         self.assertEqual(generated["hooks"]["PreToolUse"], legacy["hooks"]["PreToolUse"])
         self.assertEqual(generated["hooks"]["SessionStart"][0], custom_group)
-        self.assertEqual(len(generated["hooks"]["SessionStart"]), 2)
+        self.assertEqual(len(generated["hooks"]["SessionStart"]), 3)
         new_command = generated["hooks"]["SessionStart"][1]["hooks"][0]["command"]
         self.assertIn("exec python3", new_command)
         self.assertNotIn("log.mjs", new_command)
@@ -224,6 +224,7 @@ class HookTests(TemporaryCheckout):
     def setUp(self):
         super().setUp()
         self.copy("hooks/log.py")
+        self.copy("hooks/check.py")
         self.copy("hooks/codex.json")
 
     def event(self, name, data, env=None):
@@ -236,6 +237,40 @@ class HookTests(TemporaryCheckout):
     def records(self):
         return [json.loads(line) for path in sorted((self.root / "log/codex").glob("*.jsonl"))
                 for line in path.read_text(encoding="utf-8").splitlines()]
+
+    def check_event(self, name):
+        config = self.read_json("agent-harness/hooks/codex.json")
+        command = config["hooks"][name][1]["hooks"][0]["command"]
+        result = self.run_command("/bin/sh", "-c", command, data=json.dumps({"hook_event_name": name}))
+        self.assertEqual(result.stderr, "")
+        return json.loads(result.stdout)
+
+    def test_startup_reports_missing_submodules(self):
+        self.run_command("git", "init", "-q")
+        self.run_command("git", "init", "-q", "flow-talk-web")
+        message = self.check_event("SessionStart")["systemMessage"]
+        self.assertIn("flow-talk-server", message)
+        self.assertNotIn("flow-talk-web", message)
+        self.run_command("git", "init", "-q", "flow-talk-server")
+        self.assertEqual(self.check_event("SessionStart"), {})
+
+    def test_stop_checks_sync_only_when_relevant_entries_change(self):
+        self.run_command("git", "init", "-q")
+        script = self.copy("scripts/sync-codex.py")
+        role_path = "agent-harness/agents/worker.md"
+        role = "# 执行\n\n核对目标。\n\n按工单执行。\n"
+        self.write(role_path, role)
+        self.write("agent-harness/skills/example/SKILL.md", "# Example\n")
+        self.run_command(sys.executable, script)
+        self.run_command("git", "add", "agent-harness", ".agents", ".codex")
+        self.run_command("git", "-c", "user.name=Tester", "-c", "user.email=test@example.com",
+                         "commit", "-qm", "Sync fixture")
+        self.write("README.md", "# Unrelated change\n")
+        self.assertEqual(self.check_event("Stop"), {})
+        self.write(role_path, role + "更新指令。\n")
+        self.assertIn("sync-codex.py --check", self.check_event("Stop")["systemMessage"])
+        self.run_command(sys.executable, script)
+        self.assertEqual(self.check_event("Stop"), {})
 
     def test_shell_entry_logs_seven_events_with_allowlisted_fields(self):
         self.run_command("git", "init", "-q")

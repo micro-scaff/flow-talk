@@ -17,6 +17,8 @@
 
 根会话发现关键需求歧义，或收到子角色上报的待确认事项时，按 `agent-harness/workflows/development.md` 中的需求澄清流程向用户结构化提问。
 
+跨端验收、浏览器批注、GitHub 或 Figma 连接、Codex PR Review 和安全审查按 `agent-harness/workflows/codex-tools.md` 选择入口。
+
 ## 任务记录与恢复
 
 执行开发任务时，按 `agent-harness/workflows/logging.md` 在根目录 `log/runs/` 保存阶段、工单、每批改动和验收结果。`main` 或代为编排的根会话负责写入当前任务的记录。
@@ -24,3 +26,9 @@
 用户要求在新会话继续任务时，先运行 `python3 agent-harness/scripts/run-log.py resume`。用户提供任务 ID 时，将 ID 作为 `resume` 的参数。只有一个可继续的任务时，沿用其 ID，先读状态和未完成工单，再按需读计划、改动记录与验证结果。返回多个候选时，让用户选定后再继续。以当前用户指令和当前工作区事实确定后续操作范围。
 
 修改 agent 配置时，使用 `agent-harness/` 中的源文件和维护命令，见 `agent-harness/README.md`。
+
+## Code Review Rules
+
+- 根仓 PR 更新子模块指针时，以锁定的两个提交核对 HTTP 和 WebSocket 兼容性，关注字段、错误状态、重连及接收人范围。
+- 会话成员、私有附件或 WebSocket 鉴权改动时，检查退群或权限撤销后的 REST 访问与实时投递，以及附件响应和重连票据的边界。缺少有针对性的验收证据时说明受影响场景。
+- 修改 Harness 角色、技能或 Hook 时，检查生成入口同步、已有用户 Hook 的保留，以及脚本失败时的反馈。

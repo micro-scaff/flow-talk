@@ -21,6 +21,6 @@
 
 执行开发任务时，按 `agent-harness/workflows/logging.md` 在根目录 `log/runs/` 保存阶段、工单、每批改动和验收结果。`main` 或代为编排的根会话负责写入当前任务的记录。
 
-用户要求在新会话继续任务时，先运行 `node agent-harness/scripts/run-log.mjs resume`。用户提供任务 ID 时，将 ID 作为 `resume` 的参数。只有一个可继续的任务时，沿用其 ID，先读状态和未完成工单，再按需读计划、改动记录与验证结果。返回多个候选时，让用户选定后再继续。以当前用户指令和当前工作区事实确定后续操作范围。
+用户要求在新会话继续任务时，先运行 `python3 agent-harness/scripts/run-log.py resume`。用户提供任务 ID 时，将 ID 作为 `resume` 的参数。只有一个可继续的任务时，沿用其 ID，先读状态和未完成工单，再按需读计划、改动记录与验证结果。返回多个候选时，让用户选定后再继续。以当前用户指令和当前工作区事实确定后续操作范围。
 
 修改 agent 配置时，使用 `agent-harness/` 中的源文件和维护命令，见 `agent-harness/README.md`。

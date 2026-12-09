@@ -18,12 +18,12 @@
 每个经授权执行的 Short 或 Standard 任务都在改动前开立记录。`main` 是默认写入者。根会话代为编排时接手同一个任务目录。角色在工单允许的路径工作，将结构化结果交回编排者。
 
 ```sh
-node agent-harness/scripts/run-log.mjs open <<'JSON'
+python3 agent-harness/scripts/run-log.py open <<'JSON'
 {"route":"Short","title":"同步 Codex 角色配置"}
 JSON
 ```
 
-保留返回的 `status.id`。以下各记录均以 JSON 对象从标准输入传入 `node agent-harness/scripts/run-log.mjs record "$run_id"`。`run_id` 取 `open` 或 `resume` 返回的 `status.id`。
+保留返回的 `status.id`。以下各记录均以 JSON 对象从标准输入传入 `python3 agent-harness/scripts/run-log.py record "$run_id"`。`run_id` 取 `open` 或 `resume` 返回的 `status.id`。
 
 | `type` | 字段与写入时机 |
 | --- | --- |
@@ -35,7 +35,7 @@ JSON
 | `finish` | `status` 和 `summary`。交付时按事实填写 `completed`、`failed`、`canceled` 或 `blocked`。 |
 
 ```sh
-node agent-harness/scripts/run-log.mjs record "$run_id" <<'JSON'
+python3 agent-harness/scripts/run-log.py record "$run_id" <<'JSON'
 {"type":"change","paths":["agent-harness/README.md"],"summary":"补充角色同步命令。已核对命令路径。"}
 JSON
 ```
@@ -52,9 +52,9 @@ JSON
 ## 在新会话继续
 
 ```sh
-node agent-harness/scripts/run-log.mjs list
-node agent-harness/scripts/run-log.mjs show "$run_id"
-node agent-harness/scripts/run-log.mjs resume "$run_id"
+python3 agent-harness/scripts/run-log.py list
+python3 agent-harness/scripts/run-log.py show "$run_id"
+python3 agent-harness/scripts/run-log.py resume "$run_id"
 ```
 
 `list` 列出进行中和阻塞的任务，`show` 只读地查看指定任务。用户只说「继续上次」时运行不带 ID 的 `resume`，唯一候选会被恢复，多个候选会返回任务清单供选择。知道 ID 时直接按 ID 恢复，CLI 会按账本补回缺失的状态、工单和文档文件。先读返回的状态和未完成工单，再读与当前阶段有关的计划、`changes.md` 和验证结果。重新核对 Git 状态及实际证据，以匹配已有工作与当前工作区。不同检出目录需要对应的任务日志目录才能恢复。

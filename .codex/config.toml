@@ -1,0 +1,3 @@
+# Allow the root session to delegate to main and main to its workers in Codex V1.
+[agents]
+max_depth = 2

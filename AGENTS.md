@@ -7,6 +7,10 @@
 | `flow-talk-web/` | `agent-harness/rules/web.md` |
 | `flow-talk-server/` | `agent-harness/rules/server.md` |
 
-主会话负责拆分任务、协调角色和汇总结果。简单任务可直接处理。跨端任务、公共契约变更或需要独立审查时，读取 `agent-harness/workflows/development.md`，按需调用 `solution-designer`、`coder`、`tester` 和 `code-reviewer`。
+## Agent 调度
+
+根会话负责与用户沟通。收到需要方案设计、实施或多角色协作的项目任务时，根会话调用独立的 `main` 角色，传入用户目标、当前阶段和授权范围。用户指定调度方式时，按用户要求执行。
+
+`main` 读取 `agent-harness/workflows/development.md`，选择流程并按需派发 `solution-designer`、`coder`、`tester` 和 `code-reviewer`。执行角色根据工单完成职责并向派发方回报。客户端限制嵌套委派时，根会话按 `main` 返回的工单代为派发。
 
 修改 agent 配置时，使用 `agent-harness/` 中的源文件和维护命令，见 `agent-harness/README.md`。

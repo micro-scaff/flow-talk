@@ -2,6 +2,45 @@
 
 这份参考提取 Flow Talk 当前 Agent Harness 的目录布局、职责组织和发布方式。生成器据此安排目标项目的 Agent 文件。各项内容根据目标项目的实际入口、角色、技术栈和验证需求决定。 [Flow Talk Agent Harness](https://github.com/micro-scaff/flow-talk/blob/main/agent-harness/README.md)
 
+## 目录树
+
+每次生成或更新，都把核心文件放在目标项目根下的固定路径。`<role>` 是按目标项目确定的角色名，每份 Markdown 角色源应有同名 TOML 入口。带「按需」的路径用于项目已采用的能力。带「运行生成」的路径由对应操作创建。
+
+```text
+目标项目根/
+├── AGENTS.md
+├── agent-harness/
+│   ├── README.md
+│   ├── agents/
+│   │   └── <role>.md
+│   ├── rules/
+│   │   ├── project.md
+│   │   └── <scope>.md          按需
+│   ├── workflows/
+│   │   ├── development.md
+│   │   └── logging.md
+│   ├── scripts/
+│   │   ├── sync-codex.py
+│   │   └── run-log.py
+│   ├── profiles/              按需
+│   ├── prompts/               按需
+│   ├── skills/                按需
+│   └── hooks/                 按需
+├── .codex/
+│   ├── agents/
+│   │   └── <role>.toml
+│   ├── config.toml            按需
+│   └── hooks.json             按需
+├── .agents/
+│   └── skills/                按需
+└── log/
+    ├── reference/
+    │   └── README.md
+    ├── runs/                  运行生成
+    ├── compile/               运行生成
+    └── codex/                 运行生成
+```
+
 ## 按源文件维护
 
 | 项目位置 | 内容 |
@@ -17,13 +56,15 @@
 | `agent-harness/hooks/` | 适用的生命周期 Hook 源配置与脚本，按照目标项目边界决定触发条件。 |
 | `agent-harness/scripts/` | 配置同步、配置校验和任务记录维护入口，使用目标环境可用的工具。 |
 
-新建时按这套布局放置实际使用的内容。已有等效目录及入口时沿用现有位置，并从项目规则索引指向它们。
+固定路径已有内容时，增量合并并保留项目已有指引。项目已有不同布局时，保留原文件和入口，将本次生成内容落在固定路径，并按需引用可复用的现有内容。普通单仓和多仓共用此核心树，具体规则和验证入口按目标项目生成。
 
 ## 同步发布到 Codex
 
 项目 `AGENTS.md` 指向实际维护的规则与工作流。把适用的角色源同步为 `.codex/agents/` 下的角色配置，把项目技能发布到 `.agents/skills/`，把已采用的生命周期 Hook 同步到 `.codex/hooks.json`。项目 `.codex/config.toml` 按项目需要配置委派深度、MCP 等入口。
 
 同步时保留用户已有配置，分清受管入口与手工维护的内容。提供一致性检查，并验证重复同步得到稳定结果。可随仓库共享的源文件和入口与项目一同维护。本地任务记录、运行日志和凭据按项目规则管理。需要启用 Hook 时，通过客户端现有的审阅与信任流程。
+
+完成生成或更新后，用目标项目同步脚本的 `--check` 核对入口与源文件，并运行技能随附的 [目录结构校验](../scripts/check-layout.py)。结构校验只读，检查固定文件以及角色源和入口之间的同名对应关系。维护说明放在 `agent-harness/README.md`，角色 Markdown 放在 `agent-harness/agents/`。项目附加文件和按需路径不影响结构检查。
 
 ## 按任务安排角色与验证
 

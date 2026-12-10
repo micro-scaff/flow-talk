@@ -1,0 +1,235 @@
+/**
+ * This checker verifies file and declaration comment blocks in project Go source.
+ */
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"strings"
+)
+
+/**
+ * hasNote recognizes explanatory text after ignoring compiler directives.
+ */
+func hasNote(group *ast.CommentGroup) bool {
+	for _, line := range strings.Split(group.Text(), "\n") {
+		line = strings.Trim(strings.TrimSpace(line), " *\t")
+		if line == "" || line == "+build" || strings.HasPrefix(line, "+build ") ||
+			strings.HasPrefix(line, "go:") || strings.HasPrefix(line, "line ") ||
+			strings.HasPrefix(line, "extern ") || strings.HasPrefix(line, "export ") {
+			continue
+		}
+		return !licenseNotice(line)
+	}
+	return false
+}
+
+/**
+ * licenseNotice identifies common opening lines of license and attribution blocks.
+ */
+func licenseNotice(line string) bool {
+	line = strings.ToLower(line)
+	for _, prefix := range []string{
+		"copyright", "©", "spdx-", "licensed under", "all rights reserved",
+		"use of this source code", "permission is hereby granted",
+		"redistribution and use", "this program is free software",
+		"this software is provided", "the software is provided",
+	} {
+		if strings.HasPrefix(line, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
+/**
+ * generatedFile recognizes the standard generated source marker before the package clause.
+ */
+func generatedFile(file *ast.File) bool {
+	for _, group := range file.Comments {
+		if group.Pos() >= file.Package {
+			break
+		}
+		for _, comment := range group.List {
+			if strings.HasPrefix(comment.Text, "// Code generated ") &&
+				strings.HasSuffix(comment.Text, " DO NOT EDIT.") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+/**
+ * isDocumentationBlock checks the opening, star-prefixed body, and closing lines.
+ */
+func isDocumentationBlock(text string) bool {
+	lines := strings.Split(text, "\n")
+	if len(lines) < 3 || strings.TrimSpace(lines[0]) != "/**" ||
+		strings.TrimSpace(lines[len(lines)-1]) != "*/" {
+		return false
+	}
+	indent := strings.TrimSuffix(lines[len(lines)-1], "*/")
+	if !strings.HasSuffix(indent, " ") || strings.TrimSpace(indent) != "" {
+		return false
+	}
+	for _, line := range lines[1 : len(lines)-1] {
+		if !strings.HasPrefix(line, indent) {
+			return false
+		}
+		line = strings.TrimRight(line[len(indent):], " \t")
+		if line != "*" && !strings.HasPrefix(line, "* ") && !strings.HasPrefix(line, "*\t") {
+			return false
+		}
+	}
+	return true
+}
+
+/**
+ * checkNote returns whether the group has a valid note and where any bad format begins.
+ */
+func checkNote(group *ast.CommentGroup) (bool, token.Pos) {
+	if group == nil {
+		return false, token.NoPos
+	}
+	lineComments := &ast.CommentGroup{}
+	var invalid token.Pos
+	for _, comment := range group.List {
+		if strings.HasPrefix(comment.Text, "//") {
+			lineComments.List = append(lineComments.List, comment)
+			continue
+		}
+		if !hasNote(&ast.CommentGroup{List: []*ast.Comment{comment}}) {
+			continue
+		}
+		if isDocumentationBlock(comment.Text) {
+			return true, token.NoPos
+		}
+		if !invalid.IsValid() {
+			invalid = comment.Pos()
+		}
+	}
+	if hasNote(lineComments) {
+		for _, comment := range lineComments.List {
+			if hasNote(&ast.CommentGroup{List: []*ast.Comment{comment}}) {
+				if !invalid.IsValid() || comment.Pos() < invalid {
+					invalid = comment.Pos()
+				}
+				break
+			}
+		}
+	}
+	return false, invalid
+}
+
+/**
+ * checkFileNote looks for a formatted purpose note before the package clause.
+ */
+func checkFileNote(file *ast.File) (bool, token.Pos) {
+	var invalid token.Pos
+	for _, group := range file.Comments {
+		if group.Pos() >= file.Package {
+			break
+		}
+		valid, position := checkNote(group)
+		if valid {
+			return true, token.NoPos
+		}
+		if !invalid.IsValid() {
+			invalid = position
+		}
+	}
+	return false, invalid
+}
+
+/**
+ * reportNoteFailure points to the malformed comment or to the uncovered source declaration.
+ */
+func reportNoteFailure(positions *token.FileSet, invalid, declaration token.Pos, subject, missing string) {
+	if invalid.IsValid() {
+		fmt.Fprintf(os.Stderr, "%s: %s格式不符，须使用 /** ... */ 多行块注释\n",
+			positions.PositionFor(invalid, false), subject)
+		return
+	}
+	fmt.Fprintf(os.Stderr, "%s: %s\n", positions.PositionFor(declaration, false), missing)
+}
+
+/**
+ * checkDeclarationNotes checks functions and both concrete and interface methods.
+ */
+func checkDeclarationNotes(positions *token.FileSet, file *ast.File) bool {
+	passed := true
+	report := func(doc *ast.CommentGroup, pos token.Pos, kind, name string) {
+		if valid, invalid := checkNote(doc); !valid {
+			declaration := kind + " " + name
+			reportNoteFailure(positions, invalid, pos, declaration+" 注释", declaration+" 缺少注释")
+			passed = false
+		}
+	}
+	ast.Inspect(file, func(node ast.Node) bool {
+		switch declaration := node.(type) {
+		case *ast.FuncDecl:
+			kind := "函数"
+			if declaration.Recv != nil {
+				kind = "方法"
+			}
+			report(declaration.Doc, declaration.Pos(), kind, declaration.Name.Name)
+		case *ast.InterfaceType:
+			for _, method := range declaration.Methods.List {
+				for _, name := range method.Names {
+					report(method.Doc, name.Pos(), "接口方法", name.Name)
+				}
+			}
+		}
+		return true
+	})
+	return passed
+}
+
+/**
+ * checkSource checks comment blocks and reports physical source positions.
+ */
+func checkSource(path string) bool {
+	positions := token.NewFileSet()
+	file, err := parser.ParseFile(positions, path, nil, parser.ParseComments)
+	if file != nil && generatedFile(file) {
+		return true
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return false
+	}
+
+	fileNotePassed, invalid := checkFileNote(file)
+	if !fileNotePassed {
+		reportNoteFailure(positions, invalid, file.Package, "文件头注释", "缺少文件头注释")
+	}
+	declarationsPassed := checkDeclarationNotes(positions, file)
+	return fileNotePassed && declarationsPassed
+}
+
+/**
+ * main checks every source path supplied in a JSON array without modifying any file.
+ */
+func main() {
+	var paths []string
+	if err := json.NewDecoder(os.Stdin).Decode(&paths); err != nil {
+		fmt.Fprintf(os.Stderr, "无法读取 Go 源文件清单：%v\n", err)
+		os.Exit(2)
+	}
+	passed := true
+	for _, path := range paths {
+		if !checkSource(path) {
+			passed = false
+		}
+	}
+	if !passed {
+		os.Exit(1)
+	}
+}

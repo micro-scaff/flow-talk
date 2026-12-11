@@ -132,6 +132,20 @@
           "verification": "核对目标项目根规则、开发流程和其他有同类确认要求的说明。验证关键歧义走交互式提问，依赖决定的工作等待明确答复，已有依据的常规细节可直接推进。"
         }
       ]
+    },
+    {
+      "version": "1.3.0",
+      "contentSha256": "4d0f175243a3866752db87bff3f80903f3f41aad7c1f45050078368d61fc7937",
+      "changes": [
+        {
+          "id": "requirements-documentation",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "docs/requirements/README.md",
+          "instruction": "按 references/requirements.md 补齐或增量合并项目根的 docs/requirements/README.md，并从根 AGENTS.md 和开发流程引用。每项整理定稿的需求写入 docs/requirements/<需求名>.md，同一需求更新原文件。保留既有需求文档和目录说明中的项目约定。",
+          "verification": "确认项目根的 docs/requirements/README.md 可通过项目规则和开发流程查阅。按需求名定位已归档文档，核对已有文件保留且项目结构校验通过。"
+        }
+      ]
     }
   ]
 }

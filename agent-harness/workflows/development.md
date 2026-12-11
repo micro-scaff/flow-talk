@@ -14,6 +14,10 @@
 
 根会话和 `main` 可查阅 [澄清与交接](../../log/reference/dispatch/clarification.md) 和 [角色分工](../../log/reference/dispatch/roles.md)。
 
+## 需求整理与归档
+
+根会话或 `main` 在需求整理定稿后，按需求名在 `docs/requirements/` 为每项需求创建或更新 Markdown 文件。进入实施时，派工和验收引用这份需求文档。需求范围或验收条件改变后，先更新原文档，再同步工单。 [需求文档说明](../../docs/requirements/README.md)
+
 ## 任务路线
 
 - **Short**。范围明确的常规改动。`main` 按实际需要委派实现、验证或审查角色，检查与改动直接相关的行为。

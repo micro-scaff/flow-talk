@@ -19,6 +19,10 @@
 
 跨端验收、浏览器批注、GitHub 或 Figma 连接、Codex PR Review 和安全审查按 `agent-harness/workflows/codex-tools.md` 选择入口。
 
+## 需求整理
+
+整理定稿的需求必须写入项目根目录的 `docs/requirements/<需求名>.md`。同一需求有补充或变更时，更新原文件。 [需求文档说明](docs/requirements/README.md)
+
 ## 任务记录与恢复
 
 执行开发任务时，按 `agent-harness/workflows/logging.md` 在根目录 `log/runs/` 保存阶段、工单、每批改动和验收结果。`main` 或代为编排的根会话负责写入当前任务的记录。

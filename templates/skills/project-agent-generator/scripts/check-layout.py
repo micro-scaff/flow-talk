@@ -13,6 +13,7 @@ REQUIRED_FILES = (
     "agent-harness/workflows/logging.md",
     "agent-harness/scripts/sync-codex.py",
     "agent-harness/scripts/run-log.py",
+    "docs/requirements/README.md",
     "log/reference/README.md",
 )
 ROLE_SOURCES = Path("agent-harness/agents")

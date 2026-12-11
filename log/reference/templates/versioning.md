@@ -15,3 +15,9 @@
 `tester-role` 适用于所有项目。以 `agent-harness/agents/tester.md` 为源，通过现有同步器生成 `.codex/agents/tester.toml`。项目已有 `tester` 时按验收职责核对并保留定制。 [通用角色参考](../../../templates/skills/project-agent-generator/references/tester.md)
 
 在隔离项目从实际 `1.0.0` 包升级到 `1.1.0`，验证缺少 `tester` 时保留旧版本，补齐角色后生成入口并登记新版。全量 Harness 测试 17 项通过，涵盖已有项目定制和重新登记时的文件稳定性。
+
+## 1.3.0 需求文档归档
+
+`requirements-documentation` 将目录说明和按需求名归档的规则同步到目标项目。结构校验要求 `docs/requirements/README.md`，单项需求在整理定稿后按名称写入该目录。 [项目需求文档说明](../../../docs/requirements/README.md) · [模板需求文档参考](../../../templates/skills/project-agent-generator/references/requirements.md)
+
+从实际 `1.2.0` 技能包升级验证了缺少目录说明时保留旧锁，补齐后可登记 `1.3.0`，已有具名需求与定制说明保留。全量 Harness 测试 18 项通过。

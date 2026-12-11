@@ -15,6 +15,7 @@ HARNESS = ROOT / "agent-harness"
 SKILL = ROOT / "templates/skills/project-agent-generator"
 TESTER_SOURCE = "agent-harness/agents/tester.md"
 TESTER_CONFIG = ".codex/agents/tester.toml"
+REQUIREMENTS_README = "docs/requirements/README.md"
 
 
 class PublishedTemplateTests(unittest.TestCase):
@@ -48,7 +49,7 @@ class TemplateSyncTests(unittest.TestCase):
         for path in (
             "agent-harness/README.md", "agent-harness/rules/project.md",
             "agent-harness/workflows/development.md", "agent-harness/workflows/logging.md",
-            "log/reference/README.md",
+            "log/reference/README.md", REQUIREMENTS_README,
         ):
             self.write(self.project / path, "# 项目约定\n")
         self.write(self.project / "AGENTS.md", "# 本地 Agent 规则\n")
@@ -122,16 +123,27 @@ class TemplateSyncTests(unittest.TestCase):
     def read_lock(self):
         return json.loads(self.lock.read_text(encoding="utf-8"))
 
-    def test_published_upgrade_requires_tester_and_preserves_project_instructions(self):
+    def seed_published_lock(self, version):
         releases = json.loads((SKILL / "releases.json").read_text(encoding="utf-8"))["releases"]
-        baseline = releases[0]
-        applied = [f"{baseline['version']}:{change['id']}" for change in baseline["changes"]
-                   if change["kind"] == "instruction" and "when" not in change]
-        self.write(self.lock, json.dumps({
+        applied = []
+        for release in releases:
+            applied.extend(f"{release['version']}:{change['id']}" for change in release["changes"]
+                           if change["kind"] == "instruction" and "when" not in change)
+            if release["version"] == version:
+                break
+        else:
+            self.fail(f"缺少用于测试的模板版本 {version}")
+        return self.write(self.lock, json.dumps({
             "schemaVersion": 1, "templateId": "project-agent-generator",
-            "version": baseline["version"], "applied": applied, "assets": {},
-        }))
-        old_lock = self.lock.read_bytes()
+            "version": version, "applied": applied, "assets": {},
+        })).read_bytes()
+
+    def decisions_without_optional_features(self, preview):
+        return {change["key"]: "not-applicable" if "when" in change else "satisfied"
+                for change in preview["changes"] if change["status"] == "review"}
+
+    def test_published_upgrade_requires_tester_and_preserves_project_instructions(self):
+        old_lock = self.seed_published_lock("1.0.0")
         source = self.project / TESTER_SOURCE
         config = self.project / TESTER_CONFIG
         source.unlink()
@@ -143,8 +155,7 @@ class TemplateSyncTests(unittest.TestCase):
         tester = next(change for change in preview["changes"] if change["key"] == tester_key)
         self.assertEqual((tester["kind"], tester["path"]), ("instruction", TESTER_SOURCE))
         self.sync("preview", {tester_key: "not-applicable"}, succeeds=False, skill=SKILL)
-        decisions = {change["key"]: "not-applicable" if "when" in change else "satisfied"
-                     for change in preview["changes"] if change["status"] == "review"}
+        decisions = self.decisions_without_optional_features(preview)
         self.sync("apply", decisions, skill=SKILL)
         self.assertIn(TESTER_SOURCE, self.sync("record", decisions, succeeds=False, skill=SKILL))
         self.assertEqual(self.lock.read_bytes(), old_lock)
@@ -168,6 +179,42 @@ class TemplateSyncTests(unittest.TestCase):
         self.assertIn('name = "tester"', generated_text)
         self.assertIn("执行项目专用回归检查。", generated_text)
         tracked = (self.lock, source, config)
+        modified = [path.stat().st_mtime_ns for path in tracked]
+        self.sync("record", decisions, skill=SKILL)
+        self.assertEqual([path.stat().st_mtime_ns for path in tracked], modified)
+
+    def test_published_upgrade_requires_requirements_readme_and_preserves_project_docs(self):
+        old_lock = self.seed_published_lock("1.2.0")
+        readme = self.project / REQUIREMENTS_README
+        readme.unlink()
+        requirement_text = "# 消息撤回\n\n## 验收条件\n\n只有发件人可以撤回本人消息。\n"
+        requirement = self.write(readme.with_name("消息撤回.md"), requirement_text)
+
+        preview = self.sync("preview", skill=SKILL)
+        self.assertEqual(preview["currentVersion"], "1.2.0")
+        key = "1.3.0:requirements-documentation"
+        self.assertEqual(self.states(preview).get(key), "review")
+        change = next(change for change in preview["changes"] if change["key"] == key)
+        self.assertEqual((change["kind"], change["operation"], change["path"]),
+                         ("instruction", "add", REQUIREMENTS_README))
+        self.sync("preview", {key: "not-applicable"}, succeeds=False, skill=SKILL)
+        decisions = self.decisions_without_optional_features(preview)
+        self.sync("apply", decisions, skill=SKILL)
+        error = self.sync("record", decisions, succeeds=False, skill=SKILL)
+        self.assertIn(REQUIREMENTS_README, error)
+        self.assertEqual(self.lock.read_bytes(), old_lock)
+        self.assertFalse(readme.exists())
+        self.assertEqual(requirement.read_text(encoding="utf-8"), requirement_text)
+
+        readme_text = "# 项目需求\n\n- [消息撤回](消息撤回.md)\n"
+        self.write(readme, readme_text)
+        self.sync("record", decisions, skill=SKILL)
+        lock = self.read_lock()
+        self.assertEqual(lock["version"], preview["targetVersion"])
+        self.assertIn(key, lock["applied"])
+        self.assertEqual(readme.read_text(encoding="utf-8"), readme_text)
+        self.assertEqual(requirement.read_text(encoding="utf-8"), requirement_text)
+        tracked = (self.lock, readme, requirement)
         modified = [path.stat().st_mtime_ns for path in tracked]
         self.sync("record", decisions, skill=SKILL)
         self.assertEqual([path.stat().st_mtime_ns for path in tracked], modified)

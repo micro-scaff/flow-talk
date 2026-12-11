@@ -104,6 +104,34 @@
           "verification": "在实际 workspace 执行受影响的检查和测试，核对用例能被发现并实际运行。"
         }
       ]
+    },
+    {
+      "version": "1.1.0",
+      "contentSha256": "1f16f36d0517f9ee3de3085ad4e6b22932ada18d8fc7ad712551cee337e6537d",
+      "changes": [
+        {
+          "id": "tester-role",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/agents/tester.md",
+          "instruction": "为每个目标项目提供可由 main 派工的 tester 角色。按 references/tester.md 补齐角色源、用例设计和独立验收职责，将验收贴合目标项目的真实入口。已有 tester 时合并缺项并保留项目定制。核对开发流程可向 tester 派发 case-design 和 verify，并同步出同名 Codex TOML。",
+          "verification": "检查 agent-harness/agents/tester.md 与 .codex/agents/tester.toml 均存在。复核角色调度名为 tester，项目原有测试命令和定制约定仍可用。"
+        }
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "contentSha256": "600d05d145559da4e9bdfbca8307838c1a9eeee1ec2647f355eef4eb3a036ba7",
+      "changes": [
+        {
+          "id": "development-workflow",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "agent-harness/workflows/development.md",
+          "instruction": "按 references/flow-talk.md 的需求澄清一节更新项目开发流程和根 AGENTS.md 的入口。遇到关键歧义或需要用户决定时，根会话必须用 request_user_input 交互式提问，仅在只提供异步版本时使用 request_user_input_async。移除现有规则中以普通聊天代替提问工具的说明，包括询问安装可选技能的场景。两种工具均不可用时报告限制，暂停依赖所需决定的工作。",
+          "verification": "核对目标项目根规则、开发流程和其他有同类确认要求的说明。验证关键歧义走交互式提问，依赖决定的工作等待明确答复，已有依据的常规细节可直接推进。"
+        }
+      ]
     }
   ]
 }

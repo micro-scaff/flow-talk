@@ -13,6 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HARNESS = ROOT / "agent-harness"
 SKILL = ROOT / "templates/skills/project-agent-generator"
+TESTER_SOURCE = "agent-harness/agents/tester.md"
+TESTER_CONFIG = ".codex/agents/tester.toml"
 
 
 class PublishedTemplateTests(unittest.TestCase):
@@ -51,6 +53,7 @@ class TemplateSyncTests(unittest.TestCase):
             self.write(self.project / path, "# 项目约定\n")
         self.write(self.project / "AGENTS.md", "# 本地 Agent 规则\n")
         self.write(self.project / "agent-harness/agents/worker.md", "# 工作角色\n\n按工单执行。\n\n保留本地规则。\n")
+        self.write(self.project / TESTER_SOURCE, "# 测试角色\n\n独立验证工单。\n\n运行项目验收。\n")
         self.write(self.project / "agent-harness/skills/local/SKILL.md", "# 本地技能\n")
         self.write(self.project / "agent-harness/hooks/codex.json", '{"hooks": {}}\n')
         for name in ("sync-codex.py", "run-log.py"):
@@ -118,6 +121,56 @@ class TemplateSyncTests(unittest.TestCase):
 
     def read_lock(self):
         return json.loads(self.lock.read_text(encoding="utf-8"))
+
+    def test_published_upgrade_requires_tester_and_preserves_project_instructions(self):
+        releases = json.loads((SKILL / "releases.json").read_text(encoding="utf-8"))["releases"]
+        baseline = releases[0]
+        applied = [f"{baseline['version']}:{change['id']}" for change in baseline["changes"]
+                   if change["kind"] == "instruction" and "when" not in change]
+        self.write(self.lock, json.dumps({
+            "schemaVersion": 1, "templateId": "project-agent-generator",
+            "version": baseline["version"], "applied": applied, "assets": {},
+        }))
+        old_lock = self.lock.read_bytes()
+        source = self.project / TESTER_SOURCE
+        config = self.project / TESTER_CONFIG
+        source.unlink()
+
+        preview = self.sync("preview", skill=SKILL)
+        self.assertEqual(preview["currentVersion"], "1.0.0")
+        tester_key = "1.1.0:tester-role"
+        self.assertEqual(self.states(preview).get(tester_key), "review")
+        tester = next(change for change in preview["changes"] if change["key"] == tester_key)
+        self.assertEqual((tester["kind"], tester["path"]), ("instruction", TESTER_SOURCE))
+        self.sync("preview", {tester_key: "not-applicable"}, succeeds=False, skill=SKILL)
+        decisions = {change["key"]: "not-applicable" if "when" in change else "satisfied"
+                     for change in preview["changes"] if change["status"] == "review"}
+        self.sync("apply", decisions, skill=SKILL)
+        self.assertIn(TESTER_SOURCE, self.sync("record", decisions, succeeds=False, skill=SKILL))
+        self.assertEqual(self.lock.read_bytes(), old_lock)
+        self.assertFalse(config.exists())
+
+        local_text = "# 项目专用测试角色\n\n独立验收工单。\n\n执行项目专用回归检查。\n"
+        self.write(source, local_text)
+        layout = subprocess.run(
+            [sys.executable, str(SKILL / "scripts/check-layout.py"), str(self.project)], cwd=self.project,
+            encoding="utf-8", capture_output=True, timeout=15, check=False,
+        )
+        self.assertNotEqual(layout.returncode, 0)
+        self.assertIn(TESTER_CONFIG, layout.stderr)
+
+        self.sync("record", decisions, skill=SKILL)
+        lock = self.read_lock()
+        self.assertEqual(lock["version"], preview["targetVersion"])
+        self.assertIn(tester_key, lock["applied"])
+        self.assertEqual(source.read_text(encoding="utf-8"), local_text)
+        generated_text = config.read_text(encoding="utf-8")
+        self.assertIn('name = "tester"', generated_text)
+        self.assertIn("执行项目专用回归检查。", generated_text)
+        tracked = (self.lock, source, config)
+        modified = [path.stat().st_mtime_ns for path in tracked]
+        self.sync("record", decisions, skill=SKILL)
+        self.assertEqual([path.stat().st_mtime_ns for path in tracked], modified)
 
     def test_legacy_project_protects_local_conflicts_and_recognizes_historical_asset(self):
         settings = self.asset("settings", "原版模板\n")

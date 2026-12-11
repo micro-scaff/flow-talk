@@ -34,9 +34,11 @@ python3 -B "$project_agent_skill_dir/scripts/sync-template.py" record "$project_
 
 ## 角色和工作流
 
+- 每个项目必须提供 `tester`。按[测试角色参考](references/tester.md)补齐 `agent-harness/agents/tester.md`，用目标项目的验收入口完善职责，并同步出 `.codex/agents/tester.toml`。已有 `tester` 时核对职责与入口，保留项目定制。
 - 每个角色写明触发条件、必读资料、真实入口、可写范围、交接对象、验证命令及回报内容。存在独立代码边界、交接或验收场景时，再拆出有明确职责的角色。
 - 根会话负责与用户沟通，`main` 分流并核对交付。范围明确的常规任务走 Short。跨端或涉及数据、权限、公共契约的任务走 Standard，先定方案和验收条件，再派工实现、独立验证和只读审查。客户端限制嵌套委派时，由根会话按工单代发。
-- 关键歧义由根会话结构化提问。工单明确任务 ID、目标、前置结果、可写路径和验收条件。生成配置同步与校验、任务记录与恢复入口。项目 Hook 按需启用。
+- 将[需求澄清规则](references/flow-talk.md#需求澄清)写进目标项目的开发流程，并从根 `AGENTS.md` 索引。需要用户决定的关键歧义必须由根会话使用 Codex 的 `request_user_input` 交互式提问。当前会话只提供异步版本时，调用 `request_user_input_async`。
+- 工单明确任务 ID、目标、前置结果、可写路径和验收条件。生成配置同步与校验、任务记录与恢复入口。项目 Hook 按需启用。
 - 按结构参考中的目录树落位固定核心文件。保留项目已有规则、角色、技能、Hook 和 MCP 配置，增量合并本次生成内容。按实际需要创建可选路径，从角色 Markdown 同步同名的 Codex TOML，验证配置一致性和重复生成后的稳定性。
 - 需要生成测试画像、跨端验收、工具接入或项目 Hook 时，读取 [验收与工具参考](references/verification.md)。按项目证据选择入口和检查场景。
 
@@ -64,7 +66,7 @@ python3 "$project_agent_skill_dir/scripts/check-layout.py" .
 - 检测到前端时读取 [前端开发配置与配套技能](references/frontend.md)。逐项补齐适用且缺失的规则，优先采用与目标项目兼容的 MT 配置包。项目采用 MT 配置时，确认目标项目内有对应的 `mt-dev-configs` 技能。
 - 将多行源码注释和镜像测试规则写入目标项目。新建或改动可观察行为时，同步补齐带断言的测试并实际运行。新增 `.spec.ts` 按源文件相对路径放在目标项目根 `__test__/`。
 - 根据目标项目的运行时声明、包管理器和锁文件，记录实际 lint、类型检查和构建命令。修改路由、渲染、构建配置或依赖时，检查相关的构建结果。涉及页面与服务端共同工作时，用实际代理、接口和测试入口验证用户流程。
-- 检测到前端项目时先确认项目级 UI/UX Pro Max 是否存在。已有就复用。缺少时，优先用结构化提问提供「项目内安装」和「跳过」两个选项。提问工具不可用时，在聊天中给出相同选项。用户明确同意后将技能安装到项目 `.agents/skills/`，选择跳过时沿用已有设计资料和组件规范。 [UI/UX Pro Max 上游](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+- 检测到前端项目时先确认项目级 UI/UX Pro Max 是否存在。已有就复用。缺少且用户尚未明确选择时，按[需求澄清规则](references/flow-talk.md#需求澄清)交互式询问「项目内安装」或「跳过」。用户明确同意后将技能安装到项目 `.agents/skills/`，选择跳过时沿用已有设计资料和组件规范。 [UI/UX Pro Max 上游](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
 - 保留目标项目已有的 ESLint、可用配置与 lint 命令。已有 ESLint 但缺规则时，按前端参考补配置。ESLint MCP 仅在适用的 JavaScript 或 TypeScript 项目接入前缺少 ESLint 时安装，同时补齐本地 ESLint 与适配配置。验证代表性源码的 lint 和本次接入的 MCP 调用。 [ESLint MCP 文档](https://eslint.org/docs/latest/use/mcp)
 - GoSpect MCP 用于有 Go 模块且需要静态分析的项目。css-mcp 用于需要分析自维护样式质量或浏览器兼容性的项目。保留项目已有的检查入口，按技术栈、工具版本和授权范围接入。 [GoSpect MCP](https://github.com/backendArchitect/gospect-mcp) · [css-mcp](https://github.com/stolinski/css-mcp)
 - 依赖和 MCP 均采用项目级安装及配置。交付中按实际结果记录依赖安装、配置注册和工具调用的状态。

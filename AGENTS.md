@@ -15,7 +15,7 @@
 
 `main` 读取 `agent-harness/workflows/development.md`，选择流程并按需派发 `solution-designer`、`ui-designer`、`coder`、`tester` 和 `code-reviewer`。执行角色根据工单完成职责并向派发方回报。客户端限制嵌套委派时，根会话按 `main` 返回的工单代为派发。
 
-根会话发现关键需求歧义，或收到子角色上报的待确认事项时，按 `agent-harness/workflows/development.md` 中的需求澄清流程向用户结构化提问。
+根会话发现关键需求歧义，或收到子角色上报的待确认事项时，必须用 Codex 的 `request_user_input` 交互式提问。当前会话只提供异步版本时，调用 `request_user_input_async`。 [需求澄清流程](agent-harness/workflows/development.md#需求澄清)
 
 跨端验收、浏览器批注、GitHub 或 Figma 连接、Codex PR Review 和安全审查按 `agent-harness/workflows/codex-tools.md` 选择入口。
 

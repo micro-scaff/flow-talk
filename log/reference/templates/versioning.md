@@ -9,3 +9,9 @@
 - `check-release` 核实随技能分发的 `1.0.0` 清单和两个 Go 资产。发布校验也纳入 Harness 单元测试。
 - 在 macOS 使用 Python 3.9.6 从仓库根执行 `python3 -B -m unittest discover -s agent-harness/tests -v`，16 项通过。专项覆盖旧项目、跨版本、上游删除与本地定制、失败重试、条件变化、已登记版本的重复同步以及发布内容漂移。
 - 在隔离项目使用正式 `1.0.0` 预览和同步两个 Go 资产，实际运行 `check-go.py --check comments`。验证了已有规则与手工 Hook、生成入口以及重复同步的锁稳定性。
+
+## 1.1.0 必备测试角色
+
+`tester-role` 适用于所有项目。以 `agent-harness/agents/tester.md` 为源，通过现有同步器生成 `.codex/agents/tester.toml`。项目已有 `tester` 时按验收职责核对并保留定制。 [通用角色参考](../../../templates/skills/project-agent-generator/references/tester.md)
+
+在隔离项目从实际 `1.0.0` 包升级到 `1.1.0`，验证缺少 `tester` 时保留旧版本，补齐角色后生成入口并登记新版。全量 Harness 测试 17 项通过，涵盖已有项目定制和重新登记时的文件稳定性。

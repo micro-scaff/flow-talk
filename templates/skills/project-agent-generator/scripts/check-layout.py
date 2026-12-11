@@ -17,6 +17,7 @@ REQUIRED_FILES = (
 )
 ROLE_SOURCES = Path("agent-harness/agents")
 ROLE_CONFIGS = Path(".codex/agents")
+REQUIRED_ROLE = "tester"
 
 
 def check_layout(project: Path) -> list[str]:
@@ -29,12 +30,21 @@ def check_layout(project: Path) -> list[str]:
         source for source in (project / ROLE_SOURCES).glob("*.md")
         if source.is_file() and source.name.lower() != "readme.md"
     )
-    if not roles:
-        problems.append(f"缺少 Markdown 角色源：{ROLE_SOURCES.as_posix()}/<role>.md")
+    if not any(source.stem == REQUIRED_ROLE for source in roles):
+        tester_source = ROLE_SOURCES / f"{REQUIRED_ROLE}.md"
+        problems.append(f"缺少必备测试角色源：{tester_source.as_posix()}")
 
     for source in roles:
         config = ROLE_CONFIGS / f"{source.stem}.toml"
-        if not (project / config).is_file():
+        if source.stem == REQUIRED_ROLE:
+            # 比较目录中的实际文件名，大小写不敏感的文件系统也要求精确名称。
+            exists = any(
+                entry.name == config.name and entry.is_file()
+                for entry in (project / ROLE_CONFIGS).glob("*.toml")
+            )
+        else:
+            exists = (project / config).is_file()
+        if not exists:
             problems.append(
                 f"角色源 {source.relative_to(project).as_posix()} 缺少同名 TOML 文件："
                 f"{config.as_posix()}"

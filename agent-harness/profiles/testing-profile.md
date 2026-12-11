@@ -10,3 +10,4 @@
 - 测试由 Go `testing` 执行，`flow-talk-server/Makefile` 提供测试和静态检查入口。命令和选择依据见 [服务端规则](../rules/server.md)。
 - `flow-talk-server/models/mysql_integration_test.go` 覆盖 MySQL 上的会话生命周期。`flow-talk-server/routers/router_test.go` 覆盖发布模式路由以及 HTTP 和 WebSocket 集成行为。`flow-talk-server/controllers/ws_controller_test.go` 覆盖本地 WebSocket 推送的接收人选择。
 - MySQL 集成用例要求 `FLOW_TALK_TEST_DSN` 指向已迁移、库名以 `flow_talk_test` 开头的测试库。缺少 DSN 时这些用例跳过。配置 `FLOW_TALK_TEST_REDIS_ADDR` 后，HTTP 和 WebSocket 集成用例覆盖 Redis 跨实例广播。
+- 密码就是以明文存在

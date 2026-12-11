@@ -46,7 +46,7 @@ func (b Bounds) Contains(value int) bool {
 | 静态检查 | 从受影响模块运行 `go vet ./...`，按构建约束传入已有的标签和配置。 |
 | 构建 | 需要验证编译时用 `go build` 检查模块包，并把默认检查的输出送到系统空设备。按目标项目约定设置构建标签、平台和其他参数。 |
 
-优先将缺失项补进已有任务入口。缺少合适入口时，把 [Go 检查脚本](../assets/check-go.py) 和 [Go 注释检查资产](../assets/go-comment-checker.go.txt) 以原文件名放到目标项目的 `agent-harness/scripts/`，仅登记需要补齐的子命令。注释检查依赖同目录的 Go 资产，通过已安装的 Go 工具链在临时目录编译，结果使用模块相对路径、行和列。运行实例见下列命令。
+优先将缺失项补进已有任务入口。缺少合适的注释检查时，按[版本同步流程](../SKILL.md#匹配模板版本并同步)应用 [Go 检查脚本](../assets/check-go.py) 和 [Go 注释检查资产](../assets/go-comment-checker.go.txt)，仅登记需要补齐的子命令。注释检查依赖同目录的 Go 资产，通过已安装的 Go 工具链在临时目录编译，结果使用模块相对路径、行和列。运行实例见下列命令。
 
 ```sh
 python3 -B agent-harness/scripts/check-go.py --check format --check comments

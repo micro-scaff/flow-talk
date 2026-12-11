@@ -58,6 +58,7 @@ Short 和 Standard 均按 [Web 客户端规则](../rules/web.md) 判断设计需
 Short 或 Standard 任务涉及 Flow Talk Agent 的目录、角色、规则、流程、技能、Hook、维护脚本等结构或能力时，由 `main` 判断哪些改动可供其他项目复用。根会话代为编排时承担同一职责。任务范围改变后按实际改动重新判断。
 
 - 将可复用的变化同步到 [`templates/`](../../templates/)，并与 Flow Talk 改动在同一次任务中交付。`main` 将模板的可写路径、通用行为和验收条件纳入 `coder` 工单。模板按目标项目可复用的结构和行为表达，Flow Talk 专有的业务示例、路径和命令留在项目规则与验收资料中。仅涉及项目业务或专用约定时，按本项目规则完成验证和交付。
+- 按[模板发布流程](../../templates/README.md#发布新版本)登记生成技能的版本和目标项目需要同步的更新。交付前运行 `python3 -B templates/skills/project-agent-generator/scripts/sync-template.py check-release`，使目标项目能逐项匹配本次更新。
 - `coder` 回报项目端与模板端的改动和检查结果。`main` 交付前核对项目源文件和 Codex 入口的一致性，按模板改动运行适用的技能、结构或行为检查，并将模板的同步与验证结果写入交付摘要。
 
 ## 验证与交付

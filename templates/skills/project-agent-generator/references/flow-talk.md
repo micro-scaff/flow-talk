@@ -11,6 +11,7 @@
 ├── AGENTS.md
 ├── agent-harness/
 │   ├── README.md
+│   ├── template-lock.json     同步验收后生成并提交
 │   ├── agents/
 │   │   └── <role>.md
 │   ├── rules/
@@ -54,6 +55,7 @@
 | --- | --- |
 | `AGENTS.md` | 项目规则索引、按路径查阅的说明、根会话与编排职责、任务恢复入口及具体审查规则。 |
 | `agent-harness/README.md` | 源文件、同步与校验、验证入口及任务恢复的使用说明。 |
+| `agent-harness/template-lock.json` | 已验收的上游模板版本、逐项应用记录和受管资产基线，由版本同步工具维护。 |
 | `agent-harness/agents/` | 按角色维护 Markdown 源文件。角色名称、触发条件、输入、可写边界、交接和验收依据来自目标项目。 |
 | `agent-harness/rules/` | 项目通用规则和按实际模块或路径拆分的规则。 |
 | `agent-harness/workflows/` | 任务分流、澄清、派工、验证、审查、交付与恢复的流程，按需记录工具入口。 |

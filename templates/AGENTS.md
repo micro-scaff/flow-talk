@@ -40,4 +40,4 @@
 
 ## 生成项目 Agent
 
-收到「生成项目 agent」时，从本文件所在的 Codex 全局目录（默认 `~/.codex`）读取 [项目 Agent 生成技能](skills/project-agent-generator/SKILL.md)。每个项目均参考技能内置的 Flow Talk Agent Harness 组织结构，按目标项目的实际情况生成或更新角色、规则与工作流。用户要求先出方案时，按技能的只读流程交付。生成过程中遵循上述本机配置与安装权限。
+收到「生成项目 agent」或「同步项目 agent」时，从本文件所在的 Codex 全局目录（默认 `~/.codex`）读取 [项目 Agent 生成技能](skills/project-agent-generator/SKILL.md)。技能按目标项目的实际情况生成角色、规则与工作流，使用随技能分发的版本清单匹配待更新项。用户要求先出方案时，按技能的只读流程交付。生成过程中遵循上述本机配置与安装权限。

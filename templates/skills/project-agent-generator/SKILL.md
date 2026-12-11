@@ -1,6 +1,6 @@
 ---
 name: project-agent-generator
-description: 根据当前项目生成或更新项目级 Codex Agent 配置。用户说「生成项目 agent」或要求设计项目角色及工作流时使用。
+description: 根据当前项目生成或增量同步项目级 Codex Agent 配置。用户说「生成项目 agent」「同步项目 agent」或要求设计项目角色及工作流时使用。
 ---
 
 # 生成项目 Agent
@@ -8,6 +8,23 @@ description: 根据当前项目生成或更新项目级 Codex Agent 配置。用
 每次生成或更新都先读取技能内置的 [Flow Talk Agent Harness 结构参考](references/flow-talk.md)，沿用其中的组织结构和维护流程。随后确定目标项目根，读取该项目及相关子目录的 `AGENTS.md`，核对依赖与锁文件、代码入口、接口契约、CI 和已有检查命令。角色名称、规则、工具、路径和验收场景都根据目标项目的证据生成。用户要求先出方案时，交付拟定角色、文件范围和验证方式，停在只读分析阶段。
 
 更新已有项目时，先核对受管入口、手工配置和已有任务历史，保留原任务 ID 与账本。按目标项目已有记录确定兼容范围。
+
+## 匹配模板版本并同步
+
+`project_agent_skill_dir` 取本 `SKILL.md` 所在目录，`project_root` 取已核实的目标项目根。模板的发布版本和逐项更新由 [版本清单](releases.json) 提供，成功同步后将 `agent-harness/template-lock.json` 随项目源码提交。`log/compile/` 下的清单用于核对项目源发布到 Codex 的入口。
+
+1. 修改前运行 `python3 -B "$project_agent_skill_dir/scripts/sync-template.py" preview "$project_root"`，查看 `currentVersion`、`targetVersion` 和 `changes`。没有项目锁时会从首版列出待检查条目。已同步的项目按待处理版本列出更新。用户只要求方案时，结合预览给出拟议改动与验收方法。
+2. 用目标项目证据核对各项的 `when`、`instruction` 和 `path`。适用的条件 `asset` 记为 `applicable`，条件不满足的条目记为 `not-applicable`。将决定放入临时 JSON 对象，带 `--decisions` 再次预览资产增删、更新和 `conflict`。条件资产已有受管基线时，预览会核对实际文件。项目条件发生变化时重新匹配此前未应用的条目。
+3. 确认冲突的处理结果，按发布顺序增量合并适用的 `instruction`，保留项目约定。已有等效内容时直接核验。确认到位后将该条目的 `key` 记为 `satisfied`，例如 `{"1.0.0:project-entry":"satisfied","1.0.0:go-check-script":"applicable"}`，然后执行 `apply` 同步资产。缺少证据的条目继续保留待确认状态。
+4. 运行每项更新要求的实际检查，通过后用 `record` 同步和校验 Codex 入口、校验目录结构并登记新版本。失败后按预览和错误修正，再次执行；已到位且字节相同的资产可用于重试。
+
+`template_decisions` 取上一步的临时 JSON 文件路径。在没有待登记决定时可省略 `--decisions`。
+
+```sh
+python3 -B "$project_agent_skill_dir/scripts/sync-template.py" preview "$project_root" --decisions "$template_decisions"
+python3 -B "$project_agent_skill_dir/scripts/sync-template.py" apply "$project_root" --decisions "$template_decisions"
+python3 -B "$project_agent_skill_dir/scripts/sync-template.py" record "$project_root" --decisions "$template_decisions"
+```
 
 ## 项目与 Git 边界
 
@@ -29,18 +46,18 @@ description: 根据当前项目生成或更新项目级 Codex Agent 配置。用
 
 将 Go 文件头、具名函数和方法的多行 JavaDoc 注释规范及行为测试要求写入目标项目规则。首次建立规则时，为范围内已有实际代码且缺少可运行行为测试的模块生成带断言的 `*_test.go`。后续新增或改变可观察行为时，同步补充或更新对应断言。用项目测试入口实际运行相关测试。
 
-缺少等效的 Go 注释检查时，把 Go 参考中的两个检查资产复制到目标项目的 `agent-harness/scripts/`，登记并执行 `check-go.py --check comments`，分别验收缺失和格式不符两类问题。生成或更新测试后，用 `go test -count=1` 或项目的等效非缓存命令确认对应测试实际执行。
+缺少等效的 Go 注释检查时，将版本清单中的两个 Go 检查资产标为适用，同步到 `agent-harness/scripts/`，登记并执行 `check-go.py --check comments`，分别验收缺失和格式不符两类问题。生成或更新测试后，用 `go test -count=1` 或项目的等效非缓存命令确认对应测试实际执行。
 
 ## 结构验收
 
-生成或更新完成后，在目标项目根运行以下两项检查。`project_agent_skill_dir` 取本 `SKILL.md` 所在目录。
+模板同步的 `record` 会在目标项目根执行项目入口同步和以下两项检查。可单独运行这些命令诊断失败。
 
 ```sh
 python3 agent-harness/scripts/sync-codex.py --check
 python3 "$project_agent_skill_dir/scripts/check-layout.py" .
 ```
 
-两项检查均通过后，再按改动验证所生成的角色、检查入口或 Hook 行为。按实际结果记录命令、运行目录、验证结果和跳过原因。发现缺项时修正目录或同步入口后重跑。只出方案时，列出预期目录和验收命令，工作区保持只读。
+按实际结果记录命令、运行目录、验证结果和跳过原因。发现缺项时修正目录或同步入口后重跑。只出方案时，列出预期目录和验收命令，工作区保持只读。
 
 ## 前端技能与代码检查
 

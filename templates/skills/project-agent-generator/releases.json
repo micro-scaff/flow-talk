@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "templateId": "project-agent-generator",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "contentSha256": "bf44f483462aafb2086d40a21cc13eec00af44d75e9f9a90b53df6a5ab3d63ec",
+      "changes": [
+        {
+          "id": "project-entry",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "AGENTS.md",
+          "instruction": "按目标项目的真实入口索引项目规则、模块规则、主编排、任务恢复和审查要求。将缺失的索引增量合并到根 AGENTS.md，沿用已有业务规则和路径。参阅 references/flow-talk.md 的目录树和按源文件维护一节。",
+          "verification": "逐个核对索引目标存在、工单覆盖的目录规则可查、既有项目指引仍可用。"
+        },
+        {
+          "id": "harness-structure",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness",
+          "instruction": "按 references/flow-talk.md 补齐核心目录、项目规则、README 与角色 Markdown。审核角色的触发条件、可写边界、交接和验收，角色与规则按目标项目取舍。",
+          "verification": "角色源能与同名入口对应，项目规则和维护文档指向实际使用的工具与路径。"
+        },
+        {
+          "id": "development-workflow",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/workflows/development.md",
+          "instruction": "合并根会话与 main 的职责、Short 和 Standard 分流、结构化澄清、派工、验证与审查流程。以目标项目的技术和目录边界描述各角色的范围。参阅 references/flow-talk.md 的按任务安排角色与验证一节。",
+          "verification": "用一项常规变更和一项需多角色协作的变更核对分流、可写范围和验收交接。"
+        },
+        {
+          "id": "codex-publication",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/scripts/sync-codex.py",
+          "instruction": "按 references/flow-talk.md 的同步发布到 Codex 一节，提供项目内入口同步和校验。发布角色 TOML 与项目采用的技能、Hook，处理受管条目漂移和同名占位，合并保留手写配置。",
+          "verification": "运行项目入口同步与 --check，检查重复运行、手写配置占位与受管入口漂移。"
+        },
+        {
+          "id": "task-recovery",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/workflows/logging.md",
+          "instruction": "按 references/flow-talk.md 的保存任务与恢复依据一节，合并任务账本、任务 ID 恢复、并行回执、改动与验收记录。补齐 agent-harness/scripts/run-log.py 和 log/reference/README.md，沿用已有任务记录和可兼容的恢复入口。",
+          "verification": "隔离演练任务开立、查询、恢复和记录回放，确认已有任务记录可恢复。"
+        },
+        {
+          "id": "verification-workflow",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/workflows/development.md",
+          "instruction": "合并 references/verification.md 的项目验证与工具路由。根据证据记录可执行命令、工作目录、适用环境、验收结果和跳过原因。跨端、浏览器、MCP 与 Hook 仅按已有或本次确定采用的能力落位。",
+          "verification": "核对代表性验收命令可以定位到真实入口，实际执行受本次改动影响的检查。"
+        },
+        {
+          "id": "lifecycle-hooks",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/hooks",
+          "when": "目标项目已使用生命周期 Hook，或已决定在本次任务接入生命周期 Hook。",
+          "instruction": "按 references/verification.md 合并适用的 SessionStart、Stop 或生命周期日志行为。按目标项目维护方式同步入口，保留同一事件中的用户 Hook，沿用客户端审阅与信任流程。",
+          "verification": "验证受管检查的触发范围、漂移提示、用户 Hook 保留与输入异常时的回退。"
+        },
+        {
+          "id": "go-rules",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/rules",
+          "when": "目标项目范围内存在可核实的 go.mod 或 go.work。",
+          "instruction": "按 references/go.md 合并 Go 源码注释、行为测试、适用工具链与格式、注释、测试、静态检查和构建入口。缺少等效检查时登记受管 Go 检查脚本，已有命令优先复用。",
+          "verification": "在实际模块验证适用的检查。确认新增或改动的行为测试通过非缓存命令运行。"
+        },
+        {
+          "id": "go-check-script",
+          "kind": "asset",
+          "operation": "add",
+          "path": "agent-harness/scripts/check-go.py",
+          "source": "assets/check-go.py",
+          "sha256": "b945a84ef1d443fee4964d9a81ebacf884f88e993bd934c87abe7c50e574de3c",
+          "when": "目标项目是 Go 项目，且缺少等效注释检查或已经使用本模板提供的 Go 检查。",
+          "instruction": "将脚本与 go-comment-checker.go.txt 一起同步，按项目实际模块登记相关入口。",
+          "verification": "运行 check-go.py --check comments，验证文件头和具名声明注释。"
+        },
+        {
+          "id": "go-check-parser",
+          "kind": "asset",
+          "operation": "add",
+          "path": "agent-harness/scripts/go-comment-checker.go.txt",
+          "source": "assets/go-comment-checker.go.txt",
+          "sha256": "13f50e129c9a8809ce1c732b531f47fa4580e8871e04a03589bdb38ffd2272bb",
+          "when": "目标项目是 Go 项目，且缺少等效注释检查或已经使用本模板提供的 Go 检查。",
+          "instruction": "将 Go AST 检查资产与 check-go.py 一起同步，保持两者在同一目录。",
+          "verification": "用缺失注释与格式不符的隔离样例确认检查能定位具体文件与声明。"
+        },
+        {
+          "id": "frontend-rules",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/rules",
+          "when": "目标项目范围内存在可核实的前端应用或前端包。",
+          "instruction": "按 references/frontend.md 合并项目有效的工具配置、源码说明和镜像测试约定，优先复用已有 lint、类型和构建入口。仅在适用时补齐配套技能、开发配置与工具。",
+          "verification": "在实际 workspace 执行受影响的检查和测试，核对用例能被发现并实际运行。"
+        }
+      ]
+    }
+  ]
+}

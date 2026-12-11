@@ -21,3 +21,17 @@
 `requirements-documentation` 将目录说明和按需求名归档的规则同步到目标项目。结构校验要求 `docs/requirements/README.md`，单项需求在整理定稿后按名称写入该目录。 [项目需求文档说明](../../../docs/requirements/README.md) · [模板需求文档参考](../../../templates/skills/project-agent-generator/references/requirements.md)
 
 从实际 `1.2.0` 技能包升级验证了缺少目录说明时保留旧锁，补齐后可登记 `1.3.0`，已有具名需求与定制说明保留。全量 Harness 测试 18 项通过。
+
+## 1.4.0 测试目录与验证入口
+
+单项目在仓库根维护 `__test__/` 和 `docs/testing/README.md`，独立 Git 子模块在各自根目录维护。Go 工具跳过下划线开头的通配目录，测试与静态检查显式列出镜像测试包。更新后的 Go 检查资产也将镜像目录纳入格式和注释检查。 [需求与验收](<../../../docs/requirements/前端与 Go 自动化测试.md>) · [两端入口](../../../agent-harness/profiles/testing-profile.md)
+
+在临时模块验证镜像用例可执行，只有跳过时返回失败。模拟 `1.3.0` 项目升级，预览识别新规则，已受管 Go 检查脚本更新为 `1.4.0`，项目版本仍在完成验收后登记。
+
+## 1.5.0 分层测试与受影响行为覆盖
+
+`tester-role` 和 `verification-workflow` 为各项目补齐覆盖清单、依赖检查和实际执行证据。前端与 Go 的测试规则按项目技术栈接入。单元用例覆盖受影响的可达业务分支，高层测试按风险选取代表性场景。 [分层测试方案](../../../templates/skills/project-agent-generator/references/testing.md) · [测试者规则](../../../agent-harness/agents/tester.md)
+
+在无测试运行器的临时项目中，从已验证的锁文件恢复 Vitest，分页用例覆盖有效输入、边界与非法输入。七项断言通过，空测试目录和故意失败均退出非零。Flow Talk 的 Web 通过 `npm run test:coverage` 生成 `app/` 覆盖报告，Go 镜像测试传入生产包列表生成覆盖报告。 [本仓测试入口](../../../agent-harness/profiles/testing-profile.md)
+
+使用实际 1.4.0 和 1.5.0 发布包在隔离项目执行 `preview`、`apply` 和 `record`。确认条目未完成或目录缺项时保留原锁，完成升级后保留 `node --test`、角色定制和手写 Hook，重复同步时受管文件与锁无变化。发布校验与 Harness 全量 18 项通过。

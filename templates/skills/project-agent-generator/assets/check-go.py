@@ -11,6 +11,7 @@ import tempfile
 
 
 CHECKS = ("format", "comments", "test", "vet", "build")
+TEST_DIRECTORY = "__test__"
 
 
 def raise_walk_error(error: OSError) -> None:
@@ -25,7 +26,7 @@ def go_sources(module: Path) -> list[str]:
             name
             for name in directories
             if name not in {"testdata", "vendor"}
-            and not name.startswith((".", "_"))
+            and (not name.startswith((".", "_")) or (folder == module and name == TEST_DIRECTORY))
             and not (folder / name / "go.mod").exists()
         )
         for name in sorted(filenames):
@@ -38,6 +39,15 @@ def go_sources(module: Path) -> list[str]:
             ):
                 sources.append(str(path.relative_to(module)))
     return sources
+
+
+def mirrored_test_packages(module: Path) -> list[str]:
+    packages = set()
+    for source in go_sources(module):
+        path = Path(source)
+        if path.parts[0] == TEST_DIRECTORY and path.name.endswith("_test.go"):
+            packages.add(f"./{path.parent.as_posix()}")
+    return sorted(packages)
 
 
 def check_format(module: Path) -> bool:
@@ -92,17 +102,39 @@ def check_comments(module: Path) -> bool:
         ).returncode == 0
 
 
+def check_tests(module: Path) -> bool:
+    packages = ["./...", *mirrored_test_packages(module)]
+    has_passed_test = False
+    with subprocess.Popen(
+        ["go", "test", "-json", "-count=1", *packages],
+        cwd=module,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as process:
+        for line in process.stdout:
+            event = json.loads(line)
+            if event.get("Output"):
+                print(event["Output"], end="", flush=True)
+            if event.get("Action") == "pass" and event.get("Test"):
+                has_passed_test = True
+        if process.wait() != 0:
+            return False
+    if not has_passed_test:
+        print("Go 没有执行通过的测试用例。", file=sys.stderr)
+    return has_passed_test
+
+
 def run_check(module: Path, check: str) -> bool:
     if check == "format":
         return check_format(module)
     if check == "comments":
         return check_comments(module)
-    command = ["go", check]
+    if check == "test":
+        return check_tests(module)
     if check == "build":
-        command.extend(["-o", os.devnull])
-    elif check == "test":
-        command.append("-count=1")
-    return subprocess.run([*command, "./..."], cwd=module).returncode == 0
+        return subprocess.run(["go", "build", "-o", os.devnull, "./..."], cwd=module).returncode == 0
+    packages = ["./...", *mirrored_test_packages(module)]
+    return subprocess.run(["go", "vet", *packages], cwd=module).returncode == 0
 
 
 def main() -> int:

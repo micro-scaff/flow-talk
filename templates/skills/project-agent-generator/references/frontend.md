@@ -32,9 +32,10 @@ pnpm dlx "@mt-kit/skills@$mt_skills_version" init --ai codex --skill mt-dev-conf
 
 ## 镜像测试
 
-- 以实际被测源码相对目标项目根的路径映射测试文件。保留目录层级、去掉最后一个源扩展名，在根 `__test__/` 下生成同名 `.spec.ts`。`src/components/Button.tsx` 对应 `__test__/src/components/Button.spec.ts`，`packages/site/src/slug.ts` 对应 `__test__/packages/site/src/slug.spec.ts`。同目录的源文件名发生冲突时可保留源扩展名区分，测试文件仍以 `.spec.ts` 结尾。测试文件本身无需生成对应测试。
-- 新建或改变可观察行为时，新增或更新相应断言。初次生成项目 Agent、目标范围有实际源码却缺少测试时，按获准范围选代表性的真实入口补齐。复用能覆盖行为的已有用例和命令，保留已有测试位置，新增 `.spec.ts` 采用镜像路径。按实际需求覆盖正常、错误或边界行为。纯类型和样式从可观察的类型约束或消费效果选择适用场景。
-- 复用项目已有的测试框架和执行入口。当前配置无法发现镜像目录时，按项目框架在测试发现配置或脚本中纳入 `__test__/**/*.spec.ts`，并验证解析和转换。缺少测试工具时，通过现有包管理器采用与目标技术栈兼容的项目级方案。测试文件保持合法 TypeScript，组件测试可使用项目已有的渲染 helper 或 API。
+- 单项目在仓库根使用 `__test__/`。已检出的 Git 子模块在各自根目录使用 `__test__/`。测试保留源码相对于对应根的目录层级，文件名用 `.spec.js`、`.spec.ts`、`.spec.jsx` 或 `.spec.tsx`，按测试代码语法选择。`src/components/Button.tsx` 可映射为 `__test__/src/components/Button.spec.tsx`。同目录源文件的测试映射冲突时保留源扩展名，例如 `Button.vue.spec.ts`。
+- JS、TS 的纯逻辑用例使用 Node 测试环境。Vue 组件可用 Vitest 和 Vue Test Utils，React 组件可用 Vitest 和 React Testing Library。复用项目已有可运行的测试框架。缺少框架时，用项目已有包管理器接入与 Node、Vite 和实际框架版本兼容的 Vitest。按所需测试层补组件、DOM 环境、网络模拟或浏览器工具，更新依赖清单和锁文件。保留源码用到的别名与框架转换。
+- 新增、修改或修复可观察行为时，按[分层测试方案](testing.md#前端)核对受影响的单元分支和所需的其他层级。已有用例满足预期时复用断言，新增用例按镜像规则落位。历史欠测模块按风险补齐。
+- 将 `__test__/` 中的测试纳入本仓脚本、CI、lint 和适用的类型检查。CI 使用一次性运行入口，发现零个可运行用例或断言失败时返回失败。浏览器套件放在 Web 项目的 `__test__/e2e/`，用独立入口执行。
 
 ## 验收
 

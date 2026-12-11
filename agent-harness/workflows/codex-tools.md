@@ -2,23 +2,9 @@
 
 ## 跨端浏览器验收
 
-使用 `$flow-talk-cross-end-verify` 技能，先准备本机的隔离测试环境。
+使用 `$flow-talk-cross-end-verify` 技能，确认要验证的两个子仓提交。按[服务端测试文档](../../flow-talk-server/docs/testing/README.md)准备隔离 MySQL，按场景准备 Redis。用[前端测试文档](../../flow-talk-web/docs/testing/README.md)的浏览器联调步骤观察两账号登录、消息投递、断线重连和漏收补齐。
 
-1. 创建一个空的 `flow_talk_test*` MySQL 测试库，把 `python3 agent-harness/scripts/test-mysql-schema.py` 的输出导入该库，并准备指向该库的 `FLOW_TALK_TEST_DSN`。测试会创建两个随机账号和一条单聊。
-2. 在 `flow-talk-server/` 编译 Go 程序。把程序放到临时运行目录，创建只供测试的 `conf/app.ini`，在 `[http]` 下设置 `addr = 127.0.0.1:8080` 和 `mode = release`。从该临时目录启动，以 `FLOW_TALK_MYSQL_DSN="$FLOW_TALK_TEST_DSN"` 指定数据库，并用独立的 `FLOW_TALK_JWT_SECRET` 设置测试签名密钥。
-3. 在 `flow-talk-web/` 安装锁定依赖后，用 `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4173 --strictPort` 启动 Web。现有 Vite 配置会向 `127.0.0.1:8080` 转发 HTTP 和 WebSocket。端口已占用时可在临时检出中调整代理和测试端口，保持用户已有服务运行。
-
-默认测试 URL 为 `http://127.0.0.1:4173`，可用 `FLOW_TALK_E2E_BASE_URL` 指定其他本机测试地址。本机已有 Chrome 时可以设置 `FLOW_TALK_E2E_BROWSER_CHANNEL=chrome` 并省去 Chromium 下载。
-
-服务就绪后，从根仓运行以下命令。
-
-```sh
-npm --prefix agent-harness/e2e ci
-npm --prefix agent-harness/e2e run install:chromium
-npm --prefix agent-harness/e2e test
-```
-
-测试依次验证双账号 UI 登录、消息实时送达、接收端断线再连接，以及重连后的新消息。Go 集成测试仍按 [测试画像](../profiles/testing-profile.md) 记录 MySQL 与 Redis 覆盖。
+按[测试画像](../profiles/testing-profile.md)记录 Go 集成测试的实际覆盖和浏览器观察结果。用户可见操作由 Web 文档记录，API、WebSocket、持久化和跨实例投递的断言由 Server 文档记录。
 
 ## Codex PR Review
 

@@ -13,6 +13,7 @@ REQUIRED_FILES = (
     "agent-harness/workflows/logging.md",
     "agent-harness/scripts/sync-codex.py",
     "agent-harness/scripts/run-log.py",
+    "docs/design/README.md",
     "docs/requirements/README.md",
     "log/reference/README.md",
 )
@@ -22,6 +23,14 @@ REQUIRED_ROLE = "tester"
 
 
 def check_layout(project: Path) -> list[str]:
+    """核对固定结构和角色入口，返回需要修正的问题列表。
+
+    Args:
+        project: 待检查的项目根目录。
+
+    Returns:
+        空列表表示固定结构和角色入口均通过检查。
+    """
     problems = [
         f"缺少必需文件或路径不指向文件：{relative_path}"
         for relative_path in REQUIRED_FILES
@@ -35,17 +44,11 @@ def check_layout(project: Path) -> list[str]:
         tester_source = ROLE_SOURCES / f"{REQUIRED_ROLE}.md"
         problems.append(f"缺少必备测试角色源：{tester_source.as_posix()}")
 
+    # 大小写不敏感的文件系统也应检查磁盘上实际保留的名称。
+    config_names = {entry.name for entry in (project / ROLE_CONFIGS).glob("*.toml") if entry.is_file()}
     for source in roles:
         config = ROLE_CONFIGS / f"{source.stem}.toml"
-        if source.stem == REQUIRED_ROLE:
-            # 比较目录中的实际文件名，大小写不敏感的文件系统也要求精确名称。
-            exists = any(
-                entry.name == config.name and entry.is_file()
-                for entry in (project / ROLE_CONFIGS).glob("*.toml")
-            )
-        else:
-            exists = (project / config).is_file()
-        if not exists:
+        if config.name not in config_names:
             problems.append(
                 f"角色源 {source.relative_to(project).as_posix()} 缺少同名 TOML 文件："
                 f"{config.as_posix()}"

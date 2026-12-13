@@ -217,12 +217,21 @@ def validate_change(fields: object, version: str) -> Change:
     return change
 
 
-def load_releases() -> Releases:
-    manifest = parse_json(safe_path(SKILL, "releases.json").read_bytes(), "releases.json")
-    validate_header(manifest, "releases.json")
+def read_release_history(path: Path) -> tuple[Releases, list[dict]]:
+    """读取并校验已发布的版本及变更记录。
+
+    Args:
+        path: 当前发布清单或历史对照清单所在路径。
+
+    Returns:
+        发布索引和完整发布对象列表，供资源校验及历史对照使用。
+    """
+    label = str(path)
+    manifest = parse_json(path.read_bytes(), label)
+    validate_header(manifest, label)
     history = manifest.get("releases")
     if not isinstance(history, list) or not history:
-        raise SyncError("releases.json 需要非空 releases 列表")
+        raise SyncError(f"{label} 需要非空 releases 列表")
     releases = Releases([], {}, {}, {}, {})
     kinds, paths = {}, {}
     previous = (0, 0, 0)
@@ -235,7 +244,7 @@ def load_releases() -> Releases:
             raise SyncError(f"首版必须为 1.0.0，后续版本必须递增：{version}")
         previous = number
         releases.versions.append(version)
-        released_digest = sha256_value(release.get("contentSha256"), version)
+        sha256_value(release.get("contentSha256"), version)
         if not isinstance(release.get("changes"), list):
             raise SyncError(f"发布 {version} 的 changes 需要列表")
         for fields in release["changes"]:
@@ -257,7 +266,40 @@ def load_releases() -> Releases:
                 releases.latest_assets[identifier] = change
 
     validate_asset_paths(paths)
-    if content_digest() != released_digest:
+    return releases, history
+
+
+def verify_release_prefix(history: list[dict], baseline: Path) -> None:
+    """核对当前清单是否按原顺序完整保留对照清单中的发布记录。
+
+    Args:
+        history: 当前包中已校验的完整发布对象列表。
+        baseline: 包含已发布历史的对照清单路径。
+    """
+    _, previous_history = read_release_history(baseline)
+    for index, previous_release in enumerate(previous_history):
+        version = previous_release["version"]
+        if index >= len(history):
+            raise SyncError(f"当前清单缺少已发布版本 {version}（对照清单：{baseline}）")
+        # 以 JSON 表示比较完整对象，忽略空白和键顺序，同时区分布尔值与数字。
+        if json.dumps(previous_release, sort_keys=True) != json.dumps(history[index], sort_keys=True):
+            raise SyncError(f"当前清单与已发布版本 {version} 的记录不一致（对照清单：{baseline}）")
+
+
+def load_releases(baseline: Optional[Path] = None) -> Releases:
+    """校验当前技能包的发布记录、包摘要及可复制资产。
+
+    Args:
+        baseline: 可选的已发布历史对照清单，仅核对其记录。
+
+    Returns:
+        已核对的发布索引及当前包内的受管资产内容。
+    """
+    releases, history = read_release_history(safe_path(SKILL, "releases.json"))
+    if baseline is not None:
+        verify_release_prefix(history, baseline)
+    version = releases.versions[-1]
+    if content_digest() != history[-1]["contentSha256"]:
         raise SyncError(f"模板内容与版本 {version} 的发布摘要不一致，请更新完整的模板发布包")
     for identifier, change in releases.latest_assets.items():
         if change.fields["operation"] != "remove":
@@ -337,6 +379,18 @@ class PlannedChange:
 
 
 def plan_asset(project: Path, change: Change, releases: Releases, lock: dict, decision: Optional[str]) -> PlannedChange:
+    """比较项目资产、登记基线和发布历史，规划安全的资产变更。
+
+    Args:
+        project: 目标项目根目录。
+        change: 当前发布要求应用的资产变更。
+        releases: 当前包中已验证的发布索引及资产历史。
+        lock: 本项目已登记的模板状态和资产基线。
+        decision: 条件资产的适用决定，未提供时为 None。
+
+    Returns:
+        资产的计划状态，以及写入前用于重新比较的观察摘要。
+    """
     identifier = change.fields["id"]
     baseline = lock["assets"].get(identifier)
     if decision == "not-applicable":
@@ -354,7 +408,11 @@ def plan_asset(project: Path, change: Change, releases: Releases, lock: dict, de
     if action == "remove":
         if current is None:
             return PlannedChange(change, "satisfied")
-        if current == baseline_digest:
+        # 项目锁证明该资产归属，锁后已发布的内容可来自一次尚未登记的升级。
+        if baseline is not None and baseline["path"] == change.path and (
+            current == baseline_digest
+            or releases.known_asset(identifier, change.path, current, change.version, after=lock["version"])
+        ):
             return PlannedChange(change, "remove", current)
     else:
         if current == change.fields["sha256"]:
@@ -483,10 +541,13 @@ def record(project: Path, releases: Releases, lock_data: Optional[bytes], lock: 
 
 
 def main() -> int:
+    """运行模板预览、资产同步、版本登记或发布校验，返回进程退出码。"""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     release = commands.add_parser("check-release", help="检查技能包与最新发布记录")
-    release.add_argument("--print-digest", action="store_true", help="只输出当前技能包摘要")
+    release_options = release.add_mutually_exclusive_group()
+    release_options.add_argument("--print-digest", action="store_true", help="只输出当前技能包摘要")
+    release_options.add_argument("--against", type=Path, help="对照已发布的历史清单")
     for command in ("preview", "apply", "record"):
         operation = commands.add_parser(command)
         operation.add_argument("project", type=Path)
@@ -497,11 +558,12 @@ def main() -> int:
         if args.command == "check-release" and args.print_digest:
             print(content_digest())
             return 0
-        releases = load_releases()
         if args.command == "check-release":
+            releases = load_releases(args.against)
             print(json.dumps({"templateId": TEMPLATE_ID, "version": releases.versions[-1]}))
             return 0
 
+        releases = load_releases()
         project = args.project.resolve(strict=True)
         if not project.is_dir():
             raise SyncError(f"项目根路径需要普通目录：{project}")

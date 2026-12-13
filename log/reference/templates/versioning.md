@@ -61,3 +61,11 @@
 目标项目使用 VS Code 或明确要求配置时，按实际工作区的 `.vscode/settings.json` 增量合并文件嵌套设置，默认折叠同目录的同名单测。保留已有工作区配置及子模式。 [模板折叠规则](../../../templates/skills/project-agent-generator/references/testing.md#vs-code-测试文件折叠) · [Flow Talk 工作区设置](../../../.vscode/settings.json)
 
 使用本机 VS Code 的文件嵌套实现验证 Flow Talk 配置。TS、TSX、JS、JSX 和 Go 同目录样例匹配，其他文件名和跨目录样例各自显示。
+
+## 1.11.0 模板结构、Go 检查与项目文档
+
+发布时使用 `check-release --against <基线清单>`，从受信任的基线提交取得清单，允许追加发布并保留之前的记录。项目登记要求 `docs/design/README.md` 和与角色源大小写完全一致的 TOML 入口。恢复中断的资产移除时核对原有归属、路径和可信发布摘要。 [模板维护入口](../../../templates/README.md) · [实施方案和验收](../../../docs/design/project-agent-template-audit.md#1110-实施验收)
+
+新生成的 `docs/` 文档优先使用简体中文，保留特殊语言要求及原始 PRD。VS Code 单文件夹配置继续使用项目设置，多根默认折叠放在实际工作区的共享设置中。 [项目文档](../../../templates/skills/project-agent-generator/references/flow-talk.md#项目文档和任务记录) · [VS Code 设置规则](../../../templates/skills/project-agent-generator/references/testing.md#vs-code-测试文件折叠)
+
+Harness 全量 46 项提供历史清单、结构、工作区和 Go 回归证据。隔离项目从真实 `1.10.0` 资产升级并验收默认和启用集成标签的 Go 检查，再次同步时资产和登记文件保持原样。复合 `-run` 的个别组合须核对实际子用例，多根 Explorer 展示待界面验证。 [Go 检查规则](../../../templates/skills/project-agent-generator/references/go.md)

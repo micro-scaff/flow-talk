@@ -1,5 +1,5 @@
 /**
- * This checker verifies file and declaration comment blocks in project Go source.
+ * 检查项目 Go 源码的文件头和声明注释块。
  */
 
 package main
@@ -15,14 +15,17 @@ import (
 )
 
 /**
- * hasNote recognizes explanatory text after ignoring compiler directives.
+ * hasNote 跳过编译指令和 SPDX 元数据，然后识别说明正文。
+ * @param group 要检查的注释组。
+ * @returns 存在说明正文时为 true。
  */
 func hasNote(group *ast.CommentGroup) bool {
 	for _, line := range strings.Split(group.Text(), "\n") {
 		line = strings.Trim(strings.TrimSpace(line), " *\t")
 		if line == "" || line == "+build" || strings.HasPrefix(line, "+build ") ||
 			strings.HasPrefix(line, "go:") || strings.HasPrefix(line, "line ") ||
-			strings.HasPrefix(line, "extern ") || strings.HasPrefix(line, "export ") {
+			strings.HasPrefix(line, "extern ") || strings.HasPrefix(line, "export ") ||
+			strings.HasPrefix(strings.ToLower(line), "spdx-") {
 			continue
 		}
 		return !licenseNotice(line)
@@ -31,12 +34,14 @@ func hasNote(group *ast.CommentGroup) bool {
 }
 
 /**
- * licenseNotice identifies common opening lines of license and attribution blocks.
+ * licenseNotice 识别常见的许可证和版权正文开头。
+ * @param line 已去掉首尾空白的注释行。
+ * @returns 该行是许可证或版权正文开头时为 true。
  */
 func licenseNotice(line string) bool {
 	line = strings.ToLower(line)
 	for _, prefix := range []string{
-		"copyright", "©", "spdx-", "licensed under", "all rights reserved",
+		"copyright", "©", "licensed under", "all rights reserved",
 		"use of this source code", "permission is hereby granted",
 		"redistribution and use", "this program is free software",
 		"this software is provided", "the software is provided",

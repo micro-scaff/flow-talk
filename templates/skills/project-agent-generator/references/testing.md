@@ -16,17 +16,20 @@
 
 ## VS Code 测试文件折叠
 
-目标项目已采用 VS Code 或用户明确要求时，先确认 VS Code 实际打开的工作区目录。依据已有源码与测试文件或已确认的新增用例规则，选择适用的同目录命名模式。没有命名依据时保留现有设置。文件嵌套在同一目录内组织 Explorer 展示，集中式或跨目录镜像测试保留原目录及发现规则。 [VS Code 文件嵌套](https://github.com/microsoft/vscode-docs/blob/main/docs/editing/getting-started/userinterface.md#file-nesting)
+目标项目已采用 VS Code 或用户明确要求时，先确认 VS Code 实际打开的文件夹或 `.code-workspace`。依据已有源码和测试文件或已确认的新增用例规则，选择适用的同目录命名模式。没有命名依据时保留现有设置。文件嵌套在同一目录内组织 Explorer 展示，集中式或跨目录镜像测试保留原目录及发现规则。 [VS Code 文件嵌套](https://code.visualstudio.com/docs/editing/getting-started/userinterface#file-nesting)
 
-在工作区根的 `.vscode/settings.json` 中合并 `explorer.fileNesting.enabled`、`explorer.fileNesting.expand` 和 `explorer.fileNesting.patterns`，设置为启用并默认折叠。以下示例按项目实际情况选取对应父键和子模式。
+- 直接打开单个文件夹时，在该目录的 `.vscode/settings.json` 启用文件嵌套、合并模式并设置 `explorer.fileNesting.expand` 为 `false`。
+- 打开多根 `.code-workspace` 时，把窗口级的 `explorer.fileNesting.expand` 合并进实际工作区文件的 `settings`。把资源级的 `explorer.fileNesting.enabled` 和 `explorer.fileNesting.patterns` 合并进对应根的 `.vscode/settings.json`，按各根的实际语言与命名选择模式。多个根使用相同规则且项目已在工作区共享时，可沿用 `.code-workspace` 的共享配置。保留其他根路径、已有设置和各根的局部差异。 [VS Code 多根工作区设置](https://code.visualstudio.com/docs/editing/workspaces/multi-root-workspaces#settings)
+
+以下为单文件夹示例。在多根工作区按上述作用域分别合并相应键。
 
 ```jsonc
 {
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
-    "*.ts": "${capture}.test.ts, ${capture}.spec.ts",
-    "*.tsx": "${capture}.test.tsx, ${capture}.spec.tsx",
+    "*.ts": "${capture}.js, ${capture}.test.ts, ${capture}.spec.ts",
+    "*.tsx": "${capture}.ts, ${capture}.test.tsx, ${capture}.spec.tsx",
     "*.go": "${capture}_test.go"
   }
 }
@@ -34,7 +37,7 @@
 
 按 JSONC 解析和局部编辑，保留已有注释、其余设置和父键。已有同一父键时，将逗号分隔的子模式合并去重。新字符串会覆盖当前同键子模式，核对该键下仍需保留的 VS Code 默认项，将其合并到对应键即可。只改工作区设置，沿用用户级配置。 [VS Code 设置优先级](https://code.visualstudio.com/docs/configure/settings#settings-precedence) · [VS Code JSONC](https://code.visualstudio.com/docs/languages/json#json-with-comments)
 
-校验工作区设置可以解析且同一父键只有一个定义。用代表性的同目录源码和测试核对匹配，项目没有实际同目录样本时使用隔离样本或静态对照，并记录实际可展示范围。条件允许时在 Explorer 确认默认折叠且可展开。保留测试文件路径和实际测试入口。
+校验工作区设置可以解析且同一父键只有一个定义。多根工作区需要检查默认折叠位于工作区 `settings`，并按根目录检查资源设置。用代表性的同目录源码和测试核对匹配，项目没有实际同目录样本时使用隔离样本或静态对照，并记录实际可展示范围。条件允许时在 Explorer 确认默认折叠且可展开。保留测试文件路径和实际测试入口。
 
 ## 覆盖矩阵
 

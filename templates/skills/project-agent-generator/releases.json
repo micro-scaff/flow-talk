@@ -335,6 +335,68 @@
           "verification": "核对工作区设置可按 JSONC 解析，同父键和子模式已去重。用实际文件、隔离样本或静态对照检查匹配，并记录项目的实际展示范围。条件允许时在 Explorer 检查默认折叠和展开，确认原测试路径及入口可用。"
         }
       ]
+    },
+    {
+      "version": "1.11.0",
+      "contentSha256": "07859f4f06b8241019705d89c513f8ec5ac49440a6432d9c057e1db3102bf525",
+      "changes": [
+        {
+          "id": "design-documentation",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "docs/design/README.md",
+          "instruction": "按 references/flow-talk.md 确认必需的技术方案目录说明。即使旧项目锁已登记方案归档规则，缺少 docs/design/README.md 时也应补齐。所有受管角色入口使用与角色源一致的实际文件名和大小写。",
+          "verification": "运行项目同步与结构校验，确认方案目录说明存在，所有角色的 TOML 文件名精确对应。发现缺项时保留旧锁。"
+        },
+        {
+          "id": "documentation-language",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "AGENTS.md",
+          "instruction": "按 references/flow-talk.md 合并项目文档语言约定。新生成的 docs/ 文件优先使用简体中文，无既定命名约定时新增文档优先使用中文名。保留原始 PRD 的语言、版本文件名和引用，遵从用户指定的交付语言。",
+          "verification": "核对目标项目规则和本次生成文档的语言与命名，确认既有 PRD 和特殊语言交付仍按原约定保持。"
+        },
+        {
+          "id": "go-rules",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "agent-harness/rules",
+          "when": "目标项目范围内存在可核实的 go.mod 或 go.work。",
+          "instruction": "按 references/go.md 核对现有 Go 检查入口。需要按文件验收时使用 --file 检查模块内的格式与注释，默认沿用模块范围。Go 测试和 vet 只显式加入当前构建条件启用的镜像包，验收以实际通过的测试为依据。",
+          "verification": "从实际模块验证项目的检查入口、选中文件及 Go 测试发现。全部跳过、无实际匹配、真实测试或包错误不得视为通过。依赖资产的检查在资产同步后运行。"
+        },
+        {
+          "id": "go-check-script",
+          "kind": "asset",
+          "operation": "update",
+          "path": "agent-harness/scripts/check-go.py",
+          "source": "assets/check-go.py",
+          "sha256": "576f6f368c29979cdd783d375fe0de2149349e2bbd8ae8ee71fb74c69c5a901a",
+          "when": "目标项目是 Go 项目，且缺少等效注释检查或已经使用本模板提供的 Go 检查。",
+          "instruction": "与 Go 注释检查资产一同升级。支持指定模块相对 Go 文件检查格式和注释，按 Go 生效的构建条件发现镜像包，区分测试组通过与实际用例通过。",
+          "verification": "运行格式、注释、测试或 vet 的适用入口，核对文件范围、全跳过、筛选零匹配、镜像标签启用与关闭以及真实错误。"
+        },
+        {
+          "id": "go-check-parser",
+          "kind": "asset",
+          "operation": "update",
+          "path": "agent-harness/scripts/go-comment-checker.go.txt",
+          "source": "assets/go-comment-checker.go.txt",
+          "sha256": "f6d986d115efa2fe7d35f63846ef913fba89fa90b6239a80240de6f6e9f822cc",
+          "when": "目标项目是 Go 项目，且缺少等效注释检查或已经使用本模板提供的 Go 检查。",
+          "instruction": "与 Go 检查脚本一同升级。识别含 SPDX 元数据和实际用途说明的多行注释，维持对纯许可证块和空说明的检查。",
+          "verification": "验证混合 SPDX 与说明的文件头能通过，只有许可证或缺说明的文件仍返回失败。"
+        },
+        {
+          "id": "vscode-test-file-nesting",
+          "kind": "instruction",
+          "operation": "update",
+          "path": ".vscode/settings.json",
+          "when": "项目已采用 VS Code 或用户明确要求配置 VS Code，并可从已有文件或已确认的新增用例规则确定工作区适用的同目录测试命名。",
+          "instruction": "按 references/testing.md 核对实际打开的 VS Code 工作区。单文件夹将设置合并到 .vscode/settings.json，多根工作区在实际 .code-workspace 的 settings 配置窗口级默认折叠，并按根合并资源级匹配规则。保留原有模式、注释、工作区目录和用户配置。",
+          "verification": "校验单文件夹或多根适用配置能解析。多根时核对默认折叠和资源模式的设置层级，并用同目录源码与测试样例确认匹配。"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,48 @@
+name: 模板检查
+
+on:
+  pull_request:
+    paths:
+      - 'templates/**'
+      - 'agent-harness/tests/**'
+      - 'agent-harness/scripts/**'
+      - 'agent-harness/hooks/**'
+      - '.github/workflows/template-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'templates/**'
+      - 'agent-harness/tests/**'
+      - 'agent-harness/scripts/**'
+      - 'agent-harness/hooks/**'
+      - '.github/workflows/template-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  template-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 核对发布包与历史版本
+        shell: bash
+        env:
+          TEMPLATE_BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          skill_dir=templates/skills/project-agent-generator
+          baseline=$(mktemp "$RUNNER_TEMP/template-releases.XXXXXXXX")
+          git show "$TEMPLATE_BASE_REVISION:$skill_dir/releases.json" > "$baseline"
+          python3 -B "$skill_dir/scripts/sync-template.py" check-release --against "$baseline"
+
+      - name: 验证 Harness 与模板回归
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: 'off'
+        run: |
+          go version
+          python3 -B -m unittest discover -s agent-harness/tests -v

@@ -1,6 +1,6 @@
 ---
 name: project-agent-generator
-description: 根据当前项目生成或增量同步项目级 Codex Agent 配置。用户说「生成项目 agent」「同步项目 agent」或要求设计项目角色及工作流时使用。
+description: 根据当前项目生成或增量同步项目级 Codex Agent 配置。用户说「生成项目 agent」「同步项目 agent」「更新项目 agent」或要求设计项目角色及工作流时使用。
 ---
 
 # 生成项目 Agent
@@ -42,11 +42,12 @@ python3 -B "$project_agent_skill_dir/scripts/sync-template.py" record "$project_
 - 将[需求澄清规则](references/flow-talk.md#需求澄清)写进目标项目的开发流程，并从根 `AGENTS.md` 索引。需要用户决定的关键歧义必须由根会话使用 Codex 的 `request_user_input` 交互式提问。当前会话只提供异步版本时，调用 `request_user_input_async`。
 - 在目标项目维护 `docs/requirements/README.md`，从根 `AGENTS.md` 和开发流程引用。新需求首次定稿时，以目标项目约定的时区生成时间前缀，按 `docs/requirements/yyyyMMddHHmmss-<需求名>.md` 归档。后续调整沿用原路径。 [需求文档参考](references/requirements.md)
 - 在目标项目维护 `docs/design/README.md`，从根 `AGENTS.md` 和开发流程引用。技术方案正文归档到项目根 `docs/design/`。仅交付方案时，设计工单的可写范围限于方案文档。实施与验收工单引用该文档，任务日志保存摘要和链接。 [技术方案归档](references/flow-talk.md#技术方案归档)
+- 将[项目文档语言约定](references/flow-talk.md#项目文档和任务记录)合并到目标项目规则。新生成的 `docs/` 文档优先使用简体中文，保留原始 PRD 和版本命名，遵从用户指定语言及项目命名约定。
 - 在目标项目的根 README 或已有文档入口维护[项目材料索引](references/flow-talk.md#项目文档和任务记录)。链接经核实的归档和维护入口，区分定稿需求中的验收条件、验收记录中的执行证据，以及随项目共享和保留在本地的记录。
 - 工单明确任务 ID、目标、前置结果、可写路径和验收条件。生成配置同步与校验、任务记录与恢复入口。项目 Hook 按需启用。
 - 按结构参考中的目录树落位固定核心文件。保留项目已有规则、角色、技能、Hook 和 MCP 配置，增量合并本次生成内容。按实际需要创建可选路径，从角色 Markdown 同步同名的 Codex TOML，验证配置一致性和重复生成后的稳定性。
 - 首次生成或增量同步时，按[分层测试方案](references/testing.md)盘点目标项目的业务源码、实际测试入口和已有断言。缺少有效用例时按风险补齐代表性业务单测，并在实际项目入口验证。沿用已有可用的框架、发现配置和命令，按目标项目的版本声明与锁文件补所需依赖。在每个具备测试的独立 Git 根维护 `docs/testing/README.md`。 [验收与工具参考](references/verification.md)
-- 目标项目采用 VS Code 或用户明确请求时，按[VS Code 测试文件折叠](references/testing.md#vs-code-测试文件折叠)核对同目录测试的命名，在实际打开的工作区中合并并验证文件嵌套规则。
+- 目标项目采用 VS Code 或用户明确请求时，按[VS Code 测试文件折叠](references/testing.md#vs-code-测试文件折叠)识别实际打开的工作区与同目录测试命名。在工作区层设置默认折叠，按文件夹合并资源级规则。
 
 ## 项目技能的简体中文要求
 

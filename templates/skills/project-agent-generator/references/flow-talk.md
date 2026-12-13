@@ -74,7 +74,7 @@
 | `agent-harness/workflows/` | 任务分流、澄清、派工、验证、审查、交付与恢复的流程，按需记录工具入口。 |
 | `agent-harness/prompts/` | 常见任务的工单提示及选用索引。 |
 | `agent-harness/profiles/` | 已核实的测试和验收入口、执行目录、环境条件及覆盖范围。 |
-| `agent-harness/skills/` | 项目专用技能及其所需引用，按实际工作选用。 |
+| `agent-harness/skills/` | 项目专用技能及其所需引用，按实际工作选用。 [技能维护与验收](#技能维护与验收) |
 | `agent-harness/hooks/` | 适用的生命周期 Hook 源配置与脚本，按照目标项目边界决定触发条件。 |
 | `agent-harness/scripts/` | 配置同步、配置校验和任务记录维护入口，使用目标环境可用的工具。 |
 | `agent-harness/tests/` | 按需保存 Harness 工具自身的回归检查。 |
@@ -96,6 +96,12 @@
 可随仓库共享的源文件和入口与项目一同维护。需要启用 Hook 时，通过客户端现有的审阅与信任流程。
 
 完成生成或更新后，用目标项目同步脚本的 `--check` 核对入口与源文件，并运行技能随附的 [目录结构校验](../scripts/check-layout.py)。结构校验只读，检查固定文件以及角色源和入口之间的同名对应关系。维护说明放在 `agent-harness/README.md`，角色 Markdown 放在 `agent-harness/agents/`。项目附加文件和按需路径不影响结构检查。
+
+## 技能维护与验收
+
+- 将语言与发布要求写入目标项目的 `agent-harness/README.md` 或它指向的技能源维护说明。由模板新增或改写的 `agent-harness/skills/<skill-id>/` 内容中，`SKILL.md` 的 `description`、标题和说明正文、自编引用文档，以及 `agents/openai.yaml` 中存在的 `display_name`、`short_description` 和 `default_prompt` 文案均使用简体中文。保留 `name`、目录名、`$skill-id`、元数据键名、包名、路径和代码中的标识符。
+- 原样复用的第三方技能和本次未改动的手写技能沿用原文及入口。需要中文使用说明时，可在项目文档中编写。遇到同名入口时按项目的受管归属规则处理冲突。
+- 按本次生成或改写的文件逐项复核自然语言、元数据和引用，发现不符合要求时记录文件和字段位置。专项验收可先运行目标项目的 `agent-harness/scripts/sync-codex.py`，检查 `.agents/skills/<skill-id>/SKILL.md` 能通过对应技能 ID 定位到源目录。若本次未生成或改写技能，记录该事实并核对维护说明即可。
 
 ## 需求澄清
 

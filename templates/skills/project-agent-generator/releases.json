@@ -265,6 +265,29 @@
           "verification": "核对索引链接可访问，验收条件与执行证据各有入口。确认工单和账本按任务创建，运行记录留在本地，可复用的验收结论可随项目归档，且原有文档入口与内容仍可使用。"
         }
       ]
+    },
+    {
+      "version": "1.8.0",
+      "contentSha256": "a5fb763a366a7ed0890afeda24ecb2ff7dd1caa74c314075bf212ce31914672d",
+      "changes": [
+        {
+          "id": "generated-skill-language",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/README.md",
+          "instruction": "按 references/flow-talk.md 的技能维护与验收一节合并语言和发布要求。模板新编写或改写的技能描述、说明正文、自编引用和展示文案使用简体中文。保留原有技能 ID、技术标识符、原样复用的第三方技能和未改动的手写技能。",
+          "verification": "核对目标项目维护说明及本次新增或改写的文案、元数据、引用和 Codex 发布入口。没有生成或改写技能时，记录该事实并核对维护说明。"
+        },
+        {
+          "id": "frontend-rules",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "agent-harness/rules",
+          "when": "目标项目范围内存在可核实的前端应用或前端包。",
+          "instruction": "按 references/frontend.md 逐项核对 ESLint、Prettier、Stylelint 和 TypeScript 的适用性与缺项。复用现有有效入口和等效检查，按锁文件恢复已声明的依赖。其余适用缺项按项目明确指定的兼容配置或对应 MT 配置，补齐所需依赖、规则和运行入口。",
+          "verification": "核对工作区实际生效的配置与代表性文件的运行结果，确保新接入的检查能报出规则违规。记录适用项的配置来源、运行目录、命令和结果。适用检查未完成时保留待处理状态。"
+        }
+      ]
     }
   ]
 }

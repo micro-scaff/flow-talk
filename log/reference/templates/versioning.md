@@ -41,3 +41,11 @@
 `requirements-documentation` 将命名格式更新为 `yyyyMMddHHmmss-<需求名>.md`。新需求以项目时区的首次定稿时间命名，后续更新沿用原文件。Flow Talk 采用 `Asia/Shanghai`，已入库需求按首次入库时间补前缀，并同步更新仓库内的引用。 [项目需求整理](../../../docs/requirements/20261211180404-需求整理.md) · [模板需求文档参考](../../../templates/skills/project-agent-generator/references/requirements.md)
 
 使用锁定在 `1.5.0` 的临时项目执行 `preview`，确认预览列出 `1.6.0` 的命名规则更新，读取后项目锁、目录说明和已有需求均保持原内容。模板发布校验通过，Harness 全量 18 项通过。
+
+## 1.8.0 技能语言与前端检查配置
+
+`generated-skill-language` 将简体中文要求写入目标项目的技能维护说明。`frontend-rules` 要求逐项复用已有有效配置，按项目规则或模板前端参考接入适用缺项，以实际检查证据确认同步。 [技术方案](../../../docs/design/project-agent-generator-skill-language-and-tooling.md) · [前端配置](../../../templates/skills/project-agent-generator/references/frontend.md)
+
+使用实际版本清单验证从 `1.7.0` 预览升级，两条适用指令未验收时项目锁保持原版本。登记后重复同步的项目锁保持稳定，原有英文技能通过原 ID 访问。无锁项目以中文样例验证技能说明、引用、展示字段与发布入口，确认非前端规则按需匹配。发布校验与 Harness 全量 19 项通过。
+
+按 Flow Talk Web 锁文件中的版本在临时项目离线验收 ESLint `10.16.0` 和 `@mt-kit/eslint-config` `3.2.0`，有效配置启用了 `unused-imports/no-unused-imports`，正常样例通过，违规样例返回非零。安装时上游 `eslint-plugin-react-hooks@5.2.0` 对 ESLint 10 有 peer 依赖警告，默认 JavaScript 样例正常执行。TypeScript `5.9.3` 与 `@mt-kit/ts-config` `1.2.4` 的样例验证了 `strict` 继承与类型不匹配的 `TS2322`。Prettier 和 Stylelint 依据模板配置映射核对。

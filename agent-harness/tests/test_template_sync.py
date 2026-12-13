@@ -219,6 +219,54 @@ class TemplateSyncTests(unittest.TestCase):
         self.sync("record", decisions, skill=SKILL)
         self.assertEqual([path.stat().st_mtime_ns for path in tracked], modified)
 
+    def test_published_upgrade_waits_for_skill_language_and_applicable_frontend_checks(self):
+        """核对新版中文规则必选、前端规则按需，并保留原有英文技能。"""
+        old_lock = self.seed_published_lock("1.7.0")
+        language_key = "1.8.0:generated-skill-language"
+        frontend_key = "1.8.0:frontend-rules"
+        local_text = "---\nname: local\ndescription: Run local checks.\n---\n\n# Local checks\n"
+        local_skill = self.write(self.project / "agent-harness/skills/local/SKILL.md", local_text)
+
+        preview = self.sync("preview", skill=SKILL)
+        self.assertEqual(preview["currentVersion"], "1.7.0")
+        states = self.states(preview)
+        self.assertEqual(states.get(language_key), "review")
+        self.assertEqual(states.get(frontend_key), "review")
+        self.sync("preview", {language_key: "not-applicable"}, succeeds=False, skill=SKILL)
+        without_frontend = self.sync("preview", {frontend_key: "not-applicable"}, skill=SKILL)
+        self.assertEqual(self.states(without_frontend)[frontend_key], "not-applicable")
+
+        self.write(self.project / "package.json", '{"name": "frontend-fixture", "private": true}')
+        self.write(self.project / "src/main.js", "export const ready = true;\n")
+        decisions = self.decisions_without_optional_features(preview)
+        for change in preview["changes"]:
+            if change["id"] == "frontend-rules":
+                decisions[change["key"]] = "satisfied"
+        del decisions[language_key]
+        del decisions[frontend_key]
+        error = self.sync("record", decisions, succeeds=False, skill=SKILL)
+        self.assertIn(language_key, error)
+        self.assertIn(frontend_key, error)
+        self.assertEqual(self.lock.read_bytes(), old_lock)
+
+        decisions[language_key] = "satisfied"
+        error = self.sync("record", decisions, succeeds=False, skill=SKILL)
+        self.assertIn(frontend_key, error)
+        self.assertEqual(self.lock.read_bytes(), old_lock)
+
+        decisions[frontend_key] = "satisfied"
+        self.sync("record", decisions, skill=SKILL)
+        lock = self.read_lock()
+        self.assertEqual(lock["version"], preview["targetVersion"])
+        self.assertIn(language_key, lock["applied"])
+        self.assertIn(frontend_key, lock["applied"])
+        generated_skill = self.project / ".agents/skills/local/SKILL.md"
+        self.assertEqual(generated_skill.resolve(), local_skill.resolve())
+        self.assertEqual(generated_skill.read_text(encoding="utf-8"), local_text)
+        modified = self.lock.stat().st_mtime_ns
+        self.sync("record", decisions, skill=SKILL)
+        self.assertEqual(self.lock.stat().st_mtime_ns, modified)
+
     def test_legacy_project_protects_local_conflicts_and_recognizes_historical_asset(self):
         settings = self.asset("settings", "原版模板\n")
         self.publish("1.0.0", settings)

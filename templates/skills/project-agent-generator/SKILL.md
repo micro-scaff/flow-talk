@@ -15,8 +15,8 @@ description: 根据当前项目生成或增量同步项目级 Codex Agent 配置
 
 1. 修改前运行 `python3 -B "$project_agent_skill_dir/scripts/sync-template.py" preview "$project_root"`，查看 `currentVersion`、`targetVersion` 和 `changes`。没有项目锁时会从首版列出待检查条目。已同步的项目按待处理版本列出更新。用户只要求方案时，结合预览给出拟议改动与验收方法。
 2. 用目标项目证据核对各项的 `when`、`instruction` 和 `path`。适用的条件 `asset` 记为 `applicable`，条件不满足的条目记为 `not-applicable`。将决定放入临时 JSON 对象，带 `--decisions` 再次预览资产增删、更新和 `conflict`。条件资产已有受管基线时，预览会核对实际文件。项目条件发生变化时重新匹配此前未应用的条目。
-3. 确认冲突的处理结果，按发布顺序增量合并适用的 `instruction`，保留项目约定。已有等效内容时直接核验。确认到位后将该条目的 `key` 记为 `satisfied`，例如 `{"1.0.0:project-entry":"satisfied","1.0.0:go-check-script":"applicable"}`，然后执行 `apply` 同步资产。缺少证据的条目继续保留待确认状态。
-4. 运行每项更新要求的实际检查，通过后用 `record` 同步和校验 Codex 入口、校验目录结构并登记新版本。失败后按预览和错误修正，再次执行；已到位且字节相同的资产可用于重试。
+3. 确认冲突的处理结果，按发布顺序增量合并适用的 `instruction`，保留项目约定。已有等效内容时直接核验。确认到位后将该条目的 `key` 记为 `satisfied`，例如 `{"1.0.0:project-entry":"satisfied","1.0.0:go-check-script":"applicable"}`，然后执行 `apply` 同步资产。技能中文和前端工具条目须先通过各自的专项检查，再标为 `satisfied`。缺少证据的条目继续保留待确认状态。
+4. 运行每项更新要求的实际检查，包括依赖刚同步的资产执行的检查。通过后用 `record` 同步和校验 Codex 入口、校验目录结构并登记新版本。失败后按预览和错误修正，再次执行。已到位且字节相同的资产可用于重试。
 
 `template_decisions` 取上一步的临时 JSON 文件路径。在没有待登记决定时可省略 `--decisions`。
 
@@ -45,6 +45,11 @@ python3 -B "$project_agent_skill_dir/scripts/sync-template.py" record "$project_
 - 按结构参考中的目录树落位固定核心文件。保留项目已有规则、角色、技能、Hook 和 MCP 配置，增量合并本次生成内容。按实际需要创建可选路径，从角色 Markdown 同步同名的 Codex TOML，验证配置一致性和重复生成后的稳定性。
 - 按[分层测试方案](references/testing.md)和[验收与工具参考](references/verification.md)把适用的覆盖要求、运行入口和依赖接入写进目标项目。在每个具备测试的独立 Git 根维护 `docs/testing/README.md`。沿用现有框架与锁文件，补齐所需测试依赖和可执行入口，并运行实际用例后登记模板版本。
 
+## 项目技能的简体中文要求
+
+- 每次生成或增量同步时，模板新编写或改写的技能文案必须使用简体中文。覆盖 `SKILL.md` 的 `description`、标题和说明正文、自编引用文档，以及已有或本次创建的 `agents/openai.yaml` 展示文案。技能 ID、`name`、`$skill-id`、命令、代码和技术标识符沿用原格式。
+- 按[技能维护与验收](references/flow-talk.md#技能维护与验收)将要求写入目标项目的 Harness 维护说明。核对本次生成或改写的文案、引用与发布入口，保留原样复用的第三方技能及未改动的手写技能。验收通过后登记对应条目。
+
 ## Go 项目
 
 检测到目标项目有 `go.mod` 或 `go.work` 时，读取 [Go 代码风格与检查](references/go.md)。逐项核对模块规则、现有风格和格式、测试、`vet` 及适用的构建命令。为缺失项补充目标项目的规则和可执行入口，按受影响模块实际验证。
@@ -66,10 +71,10 @@ python3 "$project_agent_skill_dir/scripts/check-layout.py" .
 
 ## 前端技能与代码检查
 
-- 检测到前端时读取 [前端开发配置与配套技能](references/frontend.md)。逐项补齐适用且缺失的规则，优先采用与目标项目兼容的 MT 配置包。项目采用 MT 配置时，确认目标项目内有对应的 `mt-dev-configs` 技能。
+- 检测到前端时读取 [前端开发配置与配套技能](references/frontend.md)。按实际工作区逐项核对 ESLint、Prettier、Stylelint 和 TypeScript 的适用性及缺项。复用现有可用入口和等效检查。适用的缺项按项目明确指定的兼容配置补齐，其余采用前端参考中的对应 MT 配置。项目采用 MT 配置时，确认目标项目内有对应的 `mt-dev-configs` 技能。
 - 将多行源码注释和镜像测试规则写入目标项目。新建或改动可观察行为时，同步补齐带断言的测试并实际运行。新增 `.spec.js`、`.spec.ts`、`.spec.jsx` 或 `.spec.tsx` 按源码相对路径放在实际项目根 `__test__/`。
-- 根据目标项目的运行时声明、包管理器和锁文件，记录实际 lint、类型检查和构建命令。修改路由、渲染、构建配置或依赖时，检查相关的构建结果。涉及页面与服务端共同工作时，用实际代理、接口和测试入口验证用户流程。
+- 根据目标项目的运行时声明、包管理器和锁文件，在实际目录补齐并运行适用的检查。将配置来源、运行入口和结果写入项目验收记录。适用检查未完成时保留待处理状态。修改路由、渲染、构建配置或依赖时，检查相关的构建结果。涉及页面与服务端共同工作时，用实际代理、接口和测试入口验证用户流程。
 - 检测到前端项目时先确认项目级 UI/UX Pro Max 是否存在。已有就复用。缺少且用户尚未明确选择时，按[需求澄清规则](references/flow-talk.md#需求澄清)交互式询问「项目内安装」或「跳过」。用户明确同意后将技能安装到项目 `.agents/skills/`，选择跳过时沿用已有设计资料和组件规范。 [UI/UX Pro Max 上游](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
-- 保留目标项目已有的 ESLint、可用配置与 lint 命令。已有 ESLint 但缺规则时，按前端参考补配置。ESLint MCP 仅在适用的 JavaScript 或 TypeScript 项目接入前缺少 ESLint 时安装，同时补齐本地 ESLint 与适配配置。验证代表性源码的 lint 和本次接入的 MCP 调用。 [ESLint MCP 文档](https://eslint.org/docs/latest/use/mcp)
+- 在 JavaScript 或 TypeScript 项目中，按前端参考确认确需新增本地 ESLint 后，才在授权范围内同时接入官方 ESLint MCP 包 `@eslint/mcp`。验证代表性源码的 lint 和本次接入的 MCP 调用。 [ESLint MCP 文档](https://eslint.org/docs/latest/use/mcp)
 - GoSpect MCP 用于有 Go 模块且需要静态分析的项目。css-mcp 用于需要分析自维护样式质量或浏览器兼容性的项目。保留项目已有的检查入口，按技术栈、工具版本和授权范围接入。 [GoSpect MCP](https://github.com/backendArchitect/gospect-mcp) · [css-mcp](https://github.com/stolinski/css-mcp)
 - 依赖和 MCP 均采用项目级安装及配置。交付中按实际结果记录依赖安装、配置注册和工具调用的状态。

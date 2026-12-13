@@ -142,6 +142,97 @@ class TemplateSyncTests(unittest.TestCase):
         return {change["key"]: "not-applicable" if "when" in change else "satisfied"
                 for change in preview["changes"] if change["status"] == "review"}
 
+    def test_published_initial_sync_reconsiders_frontend_at_the_same_version(self):
+        """首次登记实际发布包后，同版重新核对新增前端项目适用的规则。"""
+        chinese_skill_files = {
+            "SKILL.md": (
+                "---\nname: project-checks\ndescription: 运行项目检查。\n---\n\n"
+                "# 项目检查\n\n按[验收步骤](references/checks.md)运行检查。\n"
+            ),
+            "references/checks.md": "# 验收步骤\n\n运行项目已有的检查命令。\n",
+            "agents/openai.yaml": (
+                'interface:\n  display_name: "项目检查"\n  short_description: "运行项目已有的检查"\n'
+                '  default_prompt: "使用 $project-checks 核对项目检查。"\n'
+            ),
+        }
+        skill_source = self.project / "agent-harness/skills/project-checks"
+        published_skill = self.project / ".agents/skills/project-checks"
+        for relative, content in chinese_skill_files.items():
+            self.write(skill_source / relative, content)
+        vendor_text = "---\nname: vendor-check\ndescription: Run vendor checks.\n---\n\n# Vendor checks\n"
+        vendor_skill = self.write(self.project / ".agents/skills/vendor-check/SKILL.md", vendor_text)
+        custom_hook = {"type": "command", "command": "echo local"}
+        custom_hooks = {"hooks": {"Stop": [{"hooks": [custom_hook]}]}}
+        hooks = self.write(self.project / ".codex/hooks.json", json.dumps(custom_hooks))
+
+        initial_preview = self.sync("preview", skill=SKILL)
+        self.assertIsNone(initial_preview["currentVersion"])
+        self.assertFalse(self.lock.exists())
+        language_key = "1.8.0:generated-skill-language"
+        self.assertEqual(self.states(initial_preview)[language_key], "review")
+        frontend_keys = [change["key"] for change in initial_preview["changes"] if change["id"] == "frontend-rules"]
+        self.assertIn("1.8.0:frontend-rules", frontend_keys)
+        decisions = self.decisions_without_optional_features(initial_preview)
+        without_language = decisions.copy()
+        del without_language[language_key]
+        error = self.sync("record", without_language, succeeds=False, skill=SKILL)
+        self.assertIn(f"{language_key} review", error)
+        self.assertFalse(self.lock.exists())
+        self.assertFalse((self.project / TESTER_CONFIG).exists())
+        self.assertFalse(published_skill.exists() or published_skill.is_symlink())
+
+        applied_states = self.states(self.sync("apply", decisions, skill=SKILL))
+        self.assertFalse(self.lock.exists())
+        for key in frontend_keys:
+            self.assertEqual(applied_states[key], "not-applicable", key)
+
+        self.sync("record", decisions, skill=SKILL)
+        initial_lock = self.read_lock()
+        self.assertEqual(initial_lock["version"], initial_preview["targetVersion"])
+        self.assertIn(language_key, initial_lock["applied"])
+        self.assertTrue(set(frontend_keys).isdisjoint(initial_lock["applied"]))
+        self.assertEqual(initial_lock["assets"], {})
+        tester_config = (self.project / TESTER_CONFIG).read_text(encoding="utf-8")
+        self.assertIn('name = "tester"', tester_config)
+        self.assertIn("运行项目验收。", tester_config)
+        self.assertEqual(published_skill.resolve(), skill_source.resolve())
+        for relative, content in chinese_skill_files.items():
+            with self.subTest(skill_file=relative):
+                self.assertEqual((published_skill / relative).read_text(encoding="utf-8"), content)
+        self.assertEqual(vendor_skill.read_text(encoding="utf-8"), vendor_text)
+        self.assertEqual(json.loads(hooks.read_text(encoding="utf-8")), custom_hooks)
+
+        self.write(self.project / "package.json", '{"name": "frontend-fixture", "private": true}')
+        self.write(self.project / "index.html", '<script type="module" src="./src/main.js"></script>\n')
+        self.write(self.project / "src/main.js", 'document.title = "项目示例";\n')
+        previous_lock = self.lock.read_bytes()
+        pending_decisions = {key: status for key, status in decisions.items() if key not in frontend_keys}
+        frontend_preview = self.sync("preview", pending_decisions, skill=SKILL)
+        self.assertEqual(frontend_preview["currentVersion"], initial_lock["version"])
+        self.assertEqual(frontend_preview["targetVersion"], initial_lock["version"])
+        pending_states = self.states(frontend_preview)
+        for key in frontend_keys:
+            self.assertEqual(pending_states[key], "review", key)
+        error = self.sync("record", pending_decisions, succeeds=False, skill=SKILL)
+        for key in frontend_keys:
+            self.assertIn(key, error)
+        self.assertEqual(self.lock.read_bytes(), previous_lock)
+
+        # CLI 根据调用方提供的验收决定登记前端规则。
+        verified_decisions = {**pending_decisions, **dict.fromkeys(frontend_keys, "satisfied")}
+        self.sync("apply", verified_decisions, skill=SKILL)
+        self.assertEqual(self.lock.read_bytes(), previous_lock)
+        self.sync("record", verified_decisions, skill=SKILL)
+        final_lock = self.read_lock()
+        self.assertEqual(final_lock["version"], initial_lock["version"])
+        self.assertEqual(set(final_lock["applied"]), set(initial_lock["applied"]) | set(frontend_keys))
+        self.assertEqual(final_lock["assets"], initial_lock["assets"])
+        recorded_bytes = self.lock.read_bytes()
+        modified = self.lock.stat().st_mtime_ns
+        self.sync("record", verified_decisions, skill=SKILL)
+        self.assertEqual(self.lock.read_bytes(), recorded_bytes)
+        self.assertEqual(self.lock.stat().st_mtime_ns, modified)
+
     def test_published_upgrade_requires_tester_and_preserves_project_instructions(self):
         old_lock = self.seed_published_lock("1.0.0")
         source = self.project / TESTER_SOURCE

@@ -10,7 +10,7 @@
 | `log/runs/<run-id>/baseline.json` | 开始时根仓、Web、Server 各自的提交和工作区状态。 |
 | `log/runs/<run-id>/status.json` 与 `ledger.jsonl` | 当前阶段和按时间追加的任务事件。 |
 | `log/runs/<run-id>/work-orders/` 与 `receipts/` | 各角色工单和实际结果。 |
-| `log/runs/<run-id>/docs/` | 方案、改动记录、测试、审查与交付文档。 |
+| `log/runs/<run-id>/docs/` | 方案链接、阶段摘要、改动记录、测试、审查与交付文档。 |
 | `log/reference/` | 随源码提交的任务参考，供新会话按模块查阅。 |
 
 同步与生命周期日志按 UTC 日期写入。任务账本保留每次实际执行的记录，整理当前命令和可复用的验收结论时更新 `log/reference/`。
@@ -44,8 +44,8 @@ JSON
 
 ## 阶段文档和改动
 
-- Short 至少保存 `plan.md`、`verification.md` 和 `summary.md`。直接在计划里列明目标、改动范围和验收。验证未执行时在验证文档里写明原因。
-- Standard 随阶段保存 `plan.md`、`design.md`、`spec.md`、`tasks.md`、`test-cases.md`、`verification.md`、`review.md` 和 `summary.md`。测试或审查记录注明实际看到的证据。命令检查记录执行目录、命令、结果和必要的失败摘要。
+- Short 至少保存 `plan.md`、`verification.md` 和 `summary.md`。直接在计划里列明目标、改动范围和验收。任务有技术方案时，在 `plan.md` 中链接方案文件。验证未执行时在验证文档里写明原因。
+- Standard 随阶段保存 `plan.md`、`design.md`、`spec.md`、`tasks.md`、`test-cases.md`、`verification.md`、`review.md` 和 `summary.md`。`design.md` 记录设计阶段摘要和 `docs/design/` 下方案正文的相对链接。测试或审查记录注明实际看到的证据。命令检查记录执行目录、命令、结果和必要的失败摘要。
 - 参照 `baseline.json` 以及当前工单的实际差异核对每批改动。`change` 的 `paths` 使用从 Flow Talk 根目录起算的路径，`summary` 写明原因、行为或契约变化、已跑的验证或待验证项。并行的角色分别回报各自的批次。
 - `summary.md` 包含交付结果、实际检查和后续事项，用相对链接指向 `changes.md` 以及已生成的验证和审查文档。核对阶段证据与未完成工单后再写任务终态。
 

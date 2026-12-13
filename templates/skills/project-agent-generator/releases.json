@@ -243,6 +243,28 @@
           "verification": "核对项目规则、开发流程与目录说明的归档约定一致。确认新需求使用首次定稿时间命名，同一需求变更后路径一致，既有需求正文保留，迁移后的引用可访问。"
         }
       ]
+    },
+    {
+      "version": "1.7.0",
+      "contentSha256": "fd82e4b093b06eac0da47188d8054995b508891f98957d1d7d129162be9923e7",
+      "changes": [
+        {
+          "id": "design-documentation",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "docs/design/README.md",
+          "instruction": "按 references/flow-talk.md 的技术方案归档一节，在目标项目维护目录说明，增量合并根 AGENTS.md、开发流程、日志流程及承担方案设计的角色规则。所有技术方案正文保存到项目根 docs/design/，修订沿用原文件。仅交付方案时，设计工单限写方案文档。用户明确要求只读时，在会话中交付。实施和验收工单引用方案，日志保留摘要和相对链接。",
+          "verification": "核对根 AGENTS.md、开发流程、设计角色和日志流程中的归档及授权约定一致。确认目录说明可访问，工单和日志能定位到方案，并保留已有项目文档和定制。"
+        },
+        {
+          "id": "project-materials-index",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "README.md",
+          "instruction": "按 references/flow-talk.md 的项目文档和任务记录一节，在目标项目的根 README 或现有项目文档入口增量补充材料索引。说明原始 PRD、定稿需求、技术方案、工单、验收和任务日志的职责与位置，链接已有归档和流程，保留目标项目定制。既有 PRD 沿用原归档。验收条件写在定稿需求，方案与工单引用适用条目，验收记录补充实际执行证据。",
+          "verification": "核对索引链接可访问，验收条件与执行证据各有入口。确认工单和账本按任务创建，运行记录留在本地，可复用的验收结论可随项目归档，且原有文档入口与内容仍可使用。"
+        }
+      ]
     }
   ]
 }

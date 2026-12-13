@@ -5,7 +5,7 @@ description: 根据当前项目生成或增量同步项目级 Codex Agent 配置
 
 # 生成项目 Agent
 
-每次生成或更新都先读取技能内置的 [Flow Talk Agent Harness 结构参考](references/flow-talk.md)，沿用其中的组织结构和维护流程。随后确定目标项目根，读取该项目及相关子目录的 `AGENTS.md`，核对依赖与锁文件、代码入口、接口契约、CI 和已有检查命令。角色名称、规则、工具、路径和验收场景都根据目标项目的证据生成。用户要求先出方案时，交付拟定角色、文件范围和验证方式，停在只读分析阶段。
+每次生成或更新都先读取技能内置的 [Flow Talk Agent Harness 结构参考](references/flow-talk.md)，沿用其中的组织结构和维护流程。随后确定目标项目根，读取该项目及相关子目录的 `AGENTS.md`，核对依赖与锁文件、代码入口、接口契约、CI 和已有检查命令。角色名称、规则、工具、路径和验收场景都根据目标项目的证据生成。用户要求先出方案时，交付拟定角色、文件范围和验证方式。目标项目现有规则授权保存技术方案时，按项目规则写入方案文档。用户明确要求只读或目标项目未授权保存时，在会话中交付方案。
 
 更新已有项目时，先核对受管入口、手工配置和已有任务历史，保留原任务 ID 与账本。按目标项目已有记录确定兼容范围。
 
@@ -39,6 +39,8 @@ python3 -B "$project_agent_skill_dir/scripts/sync-template.py" record "$project_
 - 根会话负责与用户沟通，`main` 分流并核对交付。范围明确的常规任务走 Short。跨端或涉及数据、权限、公共契约的任务走 Standard，先定方案和验收条件，再派工实现、独立验证和只读审查。客户端限制嵌套委派时，由根会话按工单代发。
 - 将[需求澄清规则](references/flow-talk.md#需求澄清)写进目标项目的开发流程，并从根 `AGENTS.md` 索引。需要用户决定的关键歧义必须由根会话使用 Codex 的 `request_user_input` 交互式提问。当前会话只提供异步版本时，调用 `request_user_input_async`。
 - 在目标项目维护 `docs/requirements/README.md`，从根 `AGENTS.md` 和开发流程引用。新需求首次定稿时，以目标项目约定的时区生成时间前缀，按 `docs/requirements/yyyyMMddHHmmss-<需求名>.md` 归档。后续调整沿用原路径。 [需求文档参考](references/requirements.md)
+- 在目标项目维护 `docs/design/README.md`，从根 `AGENTS.md` 和开发流程引用。技术方案正文归档到项目根 `docs/design/`。仅交付方案时，设计工单的可写范围限于方案文档。实施与验收工单引用该文档，任务日志保存摘要和链接。 [技术方案归档](references/flow-talk.md#技术方案归档)
+- 在目标项目的根 README 或已有文档入口维护[项目材料索引](references/flow-talk.md#项目文档和任务记录)。链接经核实的归档和维护入口，区分定稿需求中的验收条件、验收记录中的执行证据，以及随项目共享和保留在本地的记录。
 - 工单明确任务 ID、目标、前置结果、可写路径和验收条件。生成配置同步与校验、任务记录与恢复入口。项目 Hook 按需启用。
 - 按结构参考中的目录树落位固定核心文件。保留项目已有规则、角色、技能、Hook 和 MCP 配置，增量合并本次生成内容。按实际需要创建可选路径，从角色 Markdown 同步同名的 Codex TOML，验证配置一致性和重复生成后的稳定性。
 - 按[分层测试方案](references/testing.md)和[验收与工具参考](references/verification.md)把适用的覆盖要求、运行入口和依赖接入写进目标项目。在每个具备测试的独立 Git 根维护 `docs/testing/README.md`。沿用现有框架与锁文件，补齐所需测试依赖和可执行入口，并运行实际用例后登记模板版本。
@@ -60,7 +62,7 @@ python3 agent-harness/scripts/sync-codex.py --check
 python3 "$project_agent_skill_dir/scripts/check-layout.py" .
 ```
 
-按实际结果记录命令、运行目录、验证结果和跳过原因。发现缺项时修正目录或同步入口后重跑。只出方案时，列出预期目录和验收命令，工作区保持只读。
+按实际结果记录命令、运行目录、验证结果和跳过原因。发现缺项时修正目录或同步入口后重跑。只出方案时，列出预期目录和验收命令，按适用的技术方案归档规则交付。
 
 ## 前端技能与代码检查
 

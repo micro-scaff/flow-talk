@@ -23,6 +23,10 @@
 
 整理定稿的需求必须写入项目根目录的 `docs/requirements/yyyyMMddHHmmss-<需求名>.md`。时间前缀取首次定稿的上海时间。同一需求有补充或变更时，沿用原文件名更新。 [需求文档说明](docs/requirements/README.md)
 
+## 技术方案归档
+
+所有技术方案必须保存为项目根目录 `docs/design/` 下的 Markdown 文档，包括仅要求出方案时的交付物。方案有补充或变更时更新原文件。实施和验收工单引用该文档，任务日志记录方案路径。 [技术方案目录](docs/design/README.md)
+
 ## 任务记录与恢复
 
 执行开发任务时，按 `agent-harness/workflows/logging.md` 在根目录 `log/runs/` 保存阶段、工单、每批改动和验收结果。`main` 或代为编排的根会话负责写入当前任务的记录。

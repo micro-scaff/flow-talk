@@ -29,3 +29,16 @@ git submodule update --init --recursive
 
 - Web 客户端使用 React 和 TypeScript，提供聊天界面、会话列表和群管理功能。[flow-talk-web](https://github.com/micro-scaff/flow-talk-web)
 - 服务端使用 Go、Gin 和 MySQL，提供 HTTP API、消息存储和 WebSocket 实时投递。[flow-talk-server](https://github.com/micro-scaff/flow-talk-server)
+
+## 项目文档和任务记录
+
+| 材料 | 内容和位置 |
+| --- | --- |
+| 原始 PRD | 产品目标和最初的功能范围，保存在 [`docs/prd/`](docs/prd/)。 |
+| 定稿需求 | 经确认的范围、边界和可验证的验收条件，保存在 [`docs/requirements/`](docs/requirements/README.md)。 |
+| 技术方案 | 实现方式、接口、迁移与发布顺序，保存在 [`docs/design/`](docs/design/README.md)，并链接对应需求。 |
+| 工单 | 目标、依赖、可改范围及负责的验收项，保存在 `log/runs/<任务 ID>/work-orders/`。 [派工流程](agent-harness/workflows/development.md#派工) |
+| 验收 | 实际执行的用例、结果和证据写入 `log/runs/<任务 ID>/docs/verification.md`。可跨任务复用的结论归档到 [`log/reference/`](log/reference/README.md)。 |
+| 任务日志 | 基线、阶段、回执、改动和交付摘要保存在 `log/runs/<任务 ID>/`，用于本地追溯和恢复。 [日志和恢复流程](agent-harness/workflows/logging.md) |
+
+前三类文档和 `log/reference/` 随 Git 保存，`log/runs/` 是当前检出目录的本地记录。实施时用相对链接串起需求、方案和工单，验收记录引用对应条件并补上实际证据。

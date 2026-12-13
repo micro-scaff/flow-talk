@@ -1,0 +1,11 @@
+{
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "*.ts": "${capture}.js, ${capture}.spec.ts, ${capture}.test.ts",
+    "*.tsx": "${capture}.ts, ${capture}.spec.tsx, ${capture}.test.tsx",
+    "*.js": "${capture}.js.map, ${capture}.min.js, ${capture}.d.ts, ${capture}.spec.js, ${capture}.test.js",
+    "*.jsx": "${capture}.js, ${capture}.spec.jsx, ${capture}.test.jsx",
+    "*.go": "${capture}_test.go"
+  }
+}

@@ -288,6 +288,53 @@
           "verification": "核对工作区实际生效的配置与代表性文件的运行结果，确保新接入的检查能报出规则违规。记录适用项的配置来源、运行目录、命令和结果。适用检查未完成时保留待处理状态。"
         }
       ]
+    },
+    {
+      "version": "1.9.0",
+      "contentSha256": "7136e1d79d5e4c7b727a343a205646f20bf43aafd4886901ac690e3b39068d4b",
+      "changes": [
+        {
+          "id": "verification-workflow",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "agent-harness/workflows/development.md",
+          "instruction": "按 references/testing.md 更新开发流程和项目测试文档。首次生成和增量同步都盘点真实业务断言。无有效用例时补代表性业务单测，已有低覆盖时按风险和本次影响范围补充。保留已有可运行的测试目录和入口，沿用语言或构建工具可发现的目录约定。缺少约定时在被测源码同目录新建独立测试文件。此策略覆盖早期固定根 __test__/ 和迁移测试文件的目录指引，从更早版本直接升级同样适用。按目标项目的版本声明和锁文件核对工具链。",
+          "verification": "在适用仓库或模块运行单测，记录目录依据、被测源码、测试文件、用例名、发现和执行数、实际通过数、失败与跳过数。发现零项、全部跳过、零项通过或必跑用例未通过时暂缓登记。没有可测业务代码的范围记录依据。"
+        },
+        {
+          "id": "frontend-rules",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "agent-harness/rules",
+          "when": "目标项目范围内存在可核实的前端应用或前端包。",
+          "instruction": "按 references/frontend.md 复用项目已有业务单测目录、入口与发现配置。框架可用但缺少有效用例时补业务断言。缺少目录约定时在源码同目录新建独立单测文件，并纳入实际入口。缺前端可用框架或原生入口时，按项目 Node.js、锁文件及框架约束接入兼容 Vitest。",
+          "verification": "从实际工作区运行代表性的前端业务单测，核对目录选择、用例及断言结果、版本依据、运行入口和已有用例的发现范围。"
+        },
+        {
+          "id": "go-rules",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "agent-harness/rules",
+          "when": "目标项目范围内存在可核实的 go.mod 或 go.work。",
+          "instruction": "按 references/go.md 和 references/testing.md 核对实际模块与 Go workspace 的版本和工具链声明。保留已有测试路径与命令。缺有效业务单测时按风险补充原生测试断言，缺少目录约定时在被测源码同目录新增 *_test.go。项目采用 __test__/ 镜像时，测试与 vet 入口继续显式列出镜像包。",
+          "verification": "从适用模块用项目的非缓存业务测试入口运行代表性用例，记录目录和工具链依据、实际用例发现与执行结果。依赖同步资产的检查在资产落位后运行。"
+        }
+      ]
+    },
+    {
+      "version": "1.10.0",
+      "contentSha256": "8a9bb6ba7c7956f6d8bdbe9f53a3273984522ce8f1802f486958176bda93ae85",
+      "changes": [
+        {
+          "id": "vscode-test-file-nesting",
+          "kind": "instruction",
+          "operation": "add",
+          "path": ".vscode/settings.json",
+          "when": "项目已采用 VS Code 或用户明确要求配置 VS Code，并可从已有文件或已确认的新增用例规则确定工作区适用的同目录测试命名。",
+          "instruction": "按 references/testing.md 的 VS Code 测试文件折叠一节，在实际打开的工作区根合并 explorer.fileNesting 配置，启用并默认折叠。按项目实际后缀和命名选择子模式，保留同父键已有模式及仍需的默认项、其他设置和注释。保留测试目录、发现规则及用户级设置。",
+          "verification": "核对工作区设置可按 JSONC 解析，同父键和子模式已去重。用实际文件、隔离样本或静态对照检查匹配，并记录项目的实际展示范围。条件允许时在 Explorer 检查默认折叠和展开，确认原测试路径及入口可用。"
+        }
+      ]
     }
   ]
 }

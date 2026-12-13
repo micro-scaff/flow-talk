@@ -4,7 +4,7 @@
 
 ## 目录树
 
-每次生成或更新，都把核心文件放在目标项目根下的固定路径。`<role>` 是按目标项目确定的角色名，每份 Markdown 角色源应有同名 TOML 入口。带「按需」的路径用于项目已采用的能力。带「运行生成」的路径由对应操作创建。
+每次生成或更新，都把 Harness 核心文件放在目标项目根下的固定路径。`<role>` 是按目标项目确定的角色名，每份 Markdown 角色源应有同名 TOML 入口。带「按需」的路径用于项目已采用的能力。带「运行生成」的路径由对应操作创建。业务测试文件按[业务单测目录](testing.md#业务单测目录)核对实际落位。
 
 ```text
 目标项目根/
@@ -17,7 +17,6 @@
 │   │   ├── README.md
 │   │   └── yyyyMMddHHmmss-<需求名>.md  首次定稿时创建
 │   └── testing/README.md       有测试的单项目或当前子模块
-├── __test__/                   单项目或当前子模块的测试根
 ├── agent-harness/
 │   ├── README.md
 │   ├── template-lock.json     同步验收后生成并提交
@@ -66,7 +65,7 @@
 | `AGENTS.md` | 项目规则索引、按路径查阅的说明、根会话与编排职责、任务恢复入口及具体审查规则。 |
 | `docs/requirements/` | `README.md` 说明目录和命名规则。首次定稿的需求以时间和需求名命名，更新同一需求时沿用原文件。 [需求文档参考](requirements.md) |
 | `docs/design/` | `README.md` 说明归档规则。技术方案正文保存在此目录，后续修订更新原文件。 |
-| `__test__/`、`docs/testing/README.md` | 测试及说明以实际项目根为准。有 Git 子模块时分别放在各自的根，单项目使用仓库根。 [验收规则](verification.md#测试画像与验收) |
+| 业务测试文件、`docs/testing/README.md` | 用例沿用目标项目可运行的目录和入口，缺少约定时在业务源码同目录新建测试文件。测试说明从实际仓库根维护，独立 Git 子模块在各自根维护本仓指南。 [验收规则](verification.md#测试画像与验收) |
 | `agent-harness/README.md` | 源文件、同步与校验、验证入口及任务恢复的使用说明。 |
 | `agent-harness/template-lock.json` | 已验收的上游模板版本、逐项应用记录和受管资产基线，由版本同步工具维护。 |
 | `agent-harness/agents/` | 按角色维护 Markdown 源文件。每个项目必备 [`tester.md`](tester.md)，用于设计验收用例和独立验证。角色的触发条件、输入、可写边界、交接和验收依据来自目标项目。 |

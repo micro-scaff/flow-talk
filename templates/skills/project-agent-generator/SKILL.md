@@ -13,10 +13,12 @@ description: 根据当前项目生成或增量同步项目级 Codex Agent 配置
 
 `project_agent_skill_dir` 取本 `SKILL.md` 所在目录，`project_root` 取已核实的目标项目根。模板的发布版本和逐项更新由 [版本清单](releases.json) 提供，成功同步后将 `agent-harness/template-lock.json` 随项目源码提交。`log/compile/` 下的清单用于核对项目源发布到 Codex 的入口。
 
+匹配发布条目时，按当前[业务单测目录](references/testing.md#业务单测目录)确定落位和验收方式。从早于 `1.4.0` 的版本直接升级时，同样使用当前策略覆盖历史条目中固定使用根 `__test__/` 或迁移测试文件的要求。沿用目标项目已有的有效路径和工具，缺少约定时在被测源码同目录新建独立测试文件。其他适用的历史要求按发布顺序核对。
+
 1. 修改前运行 `python3 -B "$project_agent_skill_dir/scripts/sync-template.py" preview "$project_root"`，查看 `currentVersion`、`targetVersion` 和 `changes`。没有项目锁时会从首版列出待检查条目。已同步的项目按待处理版本列出更新。用户只要求方案时，结合预览给出拟议改动与验收方法。
 2. 用目标项目证据核对各项的 `when`、`instruction` 和 `path`。适用的条件 `asset` 记为 `applicable`，条件不满足的条目记为 `not-applicable`。将决定放入临时 JSON 对象，带 `--decisions` 再次预览资产增删、更新和 `conflict`。条件资产已有受管基线时，预览会核对实际文件。项目条件发生变化时重新匹配此前未应用的条目。
 3. 确认冲突的处理结果，按发布顺序增量合并适用的 `instruction`，保留项目约定。已有等效内容时直接核验。确认到位后将该条目的 `key` 记为 `satisfied`，例如 `{"1.0.0:project-entry":"satisfied","1.0.0:go-check-script":"applicable"}`，然后执行 `apply` 同步资产。技能中文和前端工具条目须先通过各自的专项检查，再标为 `satisfied`。缺少证据的条目继续保留待确认状态。
-4. 运行每项更新要求的实际检查，包括依赖刚同步的资产执行的检查。通过后用 `record` 同步和校验 Codex 入口、校验目录结构并登记新版本。失败后按预览和错误修正，再次执行。已到位且字节相同的资产可用于重试。
+4. 运行每项更新要求的实际检查，包括依赖刚同步的资产执行的检查。适用的业务单测在目标项目实际入口运行，并按[业务单测基线](references/testing.md#业务单测基线)记录结果。全部必跑检查通过后用 `record` 同步和校验 Codex 入口、校验目录结构并登记新版本。失败后按预览和错误修正，再次执行。已到位且字节相同的资产可用于重试。
 
 `template_decisions` 取上一步的临时 JSON 文件路径。在没有待登记决定时可省略 `--decisions`。
 
@@ -43,7 +45,8 @@ python3 -B "$project_agent_skill_dir/scripts/sync-template.py" record "$project_
 - 在目标项目的根 README 或已有文档入口维护[项目材料索引](references/flow-talk.md#项目文档和任务记录)。链接经核实的归档和维护入口，区分定稿需求中的验收条件、验收记录中的执行证据，以及随项目共享和保留在本地的记录。
 - 工单明确任务 ID、目标、前置结果、可写路径和验收条件。生成配置同步与校验、任务记录与恢复入口。项目 Hook 按需启用。
 - 按结构参考中的目录树落位固定核心文件。保留项目已有规则、角色、技能、Hook 和 MCP 配置，增量合并本次生成内容。按实际需要创建可选路径，从角色 Markdown 同步同名的 Codex TOML，验证配置一致性和重复生成后的稳定性。
-- 按[分层测试方案](references/testing.md)和[验收与工具参考](references/verification.md)把适用的覆盖要求、运行入口和依赖接入写进目标项目。在每个具备测试的独立 Git 根维护 `docs/testing/README.md`。沿用现有框架与锁文件，补齐所需测试依赖和可执行入口，并运行实际用例后登记模板版本。
+- 首次生成或增量同步时，按[分层测试方案](references/testing.md)盘点目标项目的业务源码、实际测试入口和已有断言。缺少有效用例时按风险补齐代表性业务单测，并在实际项目入口验证。沿用已有可用的框架、发现配置和命令，按目标项目的版本声明与锁文件补所需依赖。在每个具备测试的独立 Git 根维护 `docs/testing/README.md`。 [验收与工具参考](references/verification.md)
+- 目标项目采用 VS Code 或用户明确请求时，按[VS Code 测试文件折叠](references/testing.md#vs-code-测试文件折叠)核对同目录测试的命名，在实际打开的工作区中合并并验证文件嵌套规则。
 
 ## 项目技能的简体中文要求
 
@@ -52,9 +55,9 @@ python3 -B "$project_agent_skill_dir/scripts/sync-template.py" record "$project_
 
 ## Go 项目
 
-检测到目标项目有 `go.mod` 或 `go.work` 时，读取 [Go 代码风格与检查](references/go.md)。逐项核对模块规则、现有风格和格式、测试、`vet` 及适用的构建命令。为缺失项补充目标项目的规则和可执行入口，按受影响模块实际验证。
+检测到目标项目有 `go.mod` 或 `go.work` 时，读取 [Go 代码风格与检查](references/go.md)。按实际模块与 workspace 的 `go`、`toolchain` 声明和项目工具链核对 Go 版本。逐项核对模块规则、现有风格和格式、测试、`vet` 及适用的构建命令。为缺失项补充目标项目的规则和可执行入口，按受影响模块实际验证。
 
-将 Go 文件头、具名函数和方法的多行 JavaDoc 注释规范及行为测试要求写入目标项目规则。在项目根 `__test__/` 按包路径维护 `*_test.go`，并显式将测试包交给 Go 工具。首次接入时为缺少测试的行为补断言。后续新增或改变可观察行为时更新对应测试，用项目测试入口实际执行。
+将 Go 文件头、具名函数和方法的多行 JavaDoc 注释规范及行为测试要求写入目标项目规则。新增 `*_test.go` 沿用已有有效布局，缺少约定时放在被测源码同目录。项目采用 `__test__/` 镜像时，测试及 `vet` 入口继续显式包含镜像测试包。按[业务单测基线](references/testing.md#业务单测基线)补测试并实际执行。
 
 缺少等效的 Go 注释检查时，将版本清单中的两个 Go 检查资产标为适用，同步到 `agent-harness/scripts/`，登记并执行 `check-go.py --check comments`，分别验收缺失和格式不符两类问题。生成或更新测试后，用 `go test -count=1` 或项目的等效非缓存命令确认对应测试实际执行。
 
@@ -72,7 +75,7 @@ python3 "$project_agent_skill_dir/scripts/check-layout.py" .
 ## 前端技能与代码检查
 
 - 检测到前端时读取 [前端开发配置与配套技能](references/frontend.md)。按实际工作区逐项核对 ESLint、Prettier、Stylelint 和 TypeScript 的适用性及缺项。复用现有可用入口和等效检查。适用的缺项按项目明确指定的兼容配置补齐，其余采用前端参考中的对应 MT 配置。项目采用 MT 配置时，确认目标项目内有对应的 `mt-dev-configs` 技能。
-- 将多行源码注释和镜像测试规则写入目标项目。新建或改动可观察行为时，同步补齐带断言的测试并实际运行。新增 `.spec.js`、`.spec.ts`、`.spec.jsx` 或 `.spec.tsx` 按源码相对路径放在实际项目根 `__test__/`。
+- 将多行源码注释和[测试目录规则](references/frontend.md#测试目录与入口)写入目标项目。保留已有有效测试目录及入口，缺少约定时在被测源码同目录新建独立业务单测文件，按需扩充发现范围。按[业务单测基线](references/testing.md#业务单测基线)补测试并实际执行。
 - 根据目标项目的运行时声明、包管理器和锁文件，在实际目录补齐并运行适用的检查。将配置来源、运行入口和结果写入项目验收记录。适用检查未完成时保留待处理状态。修改路由、渲染、构建配置或依赖时，检查相关的构建结果。涉及页面与服务端共同工作时，用实际代理、接口和测试入口验证用户流程。
 - 检测到前端项目时先确认项目级 UI/UX Pro Max 是否存在。已有就复用。缺少且用户尚未明确选择时，按[需求澄清规则](references/flow-talk.md#需求澄清)交互式询问「项目内安装」或「跳过」。用户明确同意后将技能安装到项目 `.agents/skills/`，选择跳过时沿用已有设计资料和组件规范。 [UI/UX Pro Max 上游](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
 - 在 JavaScript 或 TypeScript 项目中，按前端参考确认确需新增本地 ESLint 后，才在授权范围内同时接入官方 ESLint MCP 包 `@eslint/mcp`。验证代表性源码的 lint 和本次接入的 MCP 调用。 [ESLint MCP 文档](https://eslint.org/docs/latest/use/mcp)

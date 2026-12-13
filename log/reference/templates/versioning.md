@@ -49,3 +49,15 @@
 使用实际版本清单验证从 `1.7.0` 预览升级，两条适用指令未验收时项目锁保持原版本。登记后重复同步的项目锁保持稳定，原有英文技能通过原 ID 访问。无锁项目以中文样例验证技能说明、引用、展示字段与发布入口，确认非前端规则按需匹配。发布校验与 Harness 全量 19 项通过。
 
 按 Flow Talk Web 锁文件中的版本在临时项目离线验收 ESLint `10.16.0` 和 `@mt-kit/eslint-config` `3.2.0`，有效配置启用了 `unused-imports/no-unused-imports`，正常样例通过，违规样例返回非零。安装时上游 `eslint-plugin-react-hooks@5.2.0` 对 ESLint 10 有 peer 依赖警告，默认 JavaScript 样例正常执行。TypeScript `5.9.3` 与 `@mt-kit/ts-config` `1.2.4` 的样例验证了 `strict` 继承与类型不匹配的 `TS2322`。Prettier 和 Stylelint 依据模板配置映射核对。
+
+## 1.9.0 业务单测基线与目录约定
+
+首次生成或增量同步时核对目标项目的实际业务用例及通过数量。缺用例时按风险补齐。前端和 Go 无现有约定时，单测默认以独立文件放在被测源码旁；已有测试位置和运行入口按项目惯例维护。运行时和测试工具从目标项目的声明、配置与锁文件核对。 [业务单测方案](../../../docs/design/project-business-unit-testing.md)
+
+用隔离项目验证 Vitest 能发现同目录的 6 个用例，Go 能用 `go test ./...` 发现同目录的独立测试包。已验证 Vitest 在全部跳过时可返回 0，因此登记前同时核对实际通过数量。Flow Talk 的既有镜像入口验证了 Web 全量 21 项与 Go 新增 4 组、36 个子场景。Go 的 3 项集成测试因没有配置隔离数据库而跳过。
+
+## 1.10.0 VS Code 同名单测折叠
+
+目标项目使用 VS Code 或明确要求配置时，按实际工作区的 `.vscode/settings.json` 增量合并文件嵌套设置，默认折叠同目录的同名单测。保留已有工作区配置及子模式。 [模板折叠规则](../../../templates/skills/project-agent-generator/references/testing.md#vs-code-测试文件折叠) · [Flow Talk 工作区设置](../../../.vscode/settings.json)
+
+使用本机 VS Code 的文件嵌套实现验证 Flow Talk 配置。TS、TSX、JS、JSX 和 Go 同目录样例匹配，其他文件名和跨目录样例各自显示。

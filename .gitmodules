@@ -1,9 +1,9 @@
 [submodule "flow-talk-web"]
 	path = flow-talk-web
 	url = https://github.com/micro-scaff/flow-talk-web.git
-	branch = .
+	branch = main
 
 [submodule "flow-talk-server"]
 	path = flow-talk-server
 	url = https://github.com/micro-scaff/flow-talk-server.git
-	branch = .
+	branch = main

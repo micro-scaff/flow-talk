@@ -10,11 +10,13 @@ Flow Talk 是一个即时通讯项目，由 Web 客户端和服务端组成，�
 git clone --recurse-submodules https://github.com/micro-scaff/flow-talk.git
 ```
 
-如果已经普通克隆了主仓库，且尚未初始化子模块，在主仓库目录运行以下命令。
+如果克隆时没有使用 `--recurse-submodules`，在主仓库根目录运行以下命令，初始化并检出 Web 和 Server 子模块。
 
 ```sh
 git submodule update --init --recursive
 ```
+
+该命令检出主仓库当前提交记录的子模块版本。如果当前提交仅有 `.gitmodules` 配置，需要先在主仓库登记并提交子模块指针。
 
 已有工作区可以运行 `./scripts/pull.sh` 更新主仓库与子模块。
 

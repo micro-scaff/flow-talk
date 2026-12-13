@@ -2,6 +2,22 @@
 
 Flow Talk 是一个即时通讯项目，由 Web 客户端和服务端组成，支持浏览器中的实时单聊和群聊。
 
+## 克隆和更新
+
+首次克隆时，使用以下命令自动检出主仓库记录的 Web 和 Server 子模块版本。
+
+```sh
+git clone --recurse-submodules https://github.com/micro-scaff/flow-talk.git
+```
+
+如果已经普通克隆了主仓库，且尚未初始化子模块，在主仓库目录运行以下命令。
+
+```sh
+git submodule update --init --recursive
+```
+
+已有工作区可以运行 `./scripts/pull.sh` 更新主仓库与子模块。
+
 ## 主要功能
 
 - 账号注册、登录和外部身份登录

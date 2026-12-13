@@ -21,7 +21,7 @@
 
 ## 需求整理
 
-整理定稿的需求必须写入项目根目录的 `docs/requirements/<需求名>.md`。同一需求有补充或变更时，更新原文件。 [需求文档说明](docs/requirements/README.md)
+整理定稿的需求必须写入项目根目录的 `docs/requirements/yyyyMMddHHmmss-<需求名>.md`。时间前缀取首次定稿的上海时间。同一需求有补充或变更时，沿用原文件名更新。 [需求文档说明](docs/requirements/README.md)
 
 ## 任务记录与恢复
 

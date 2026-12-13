@@ -16,7 +16,7 @@
 
 ## 需求整理与归档
 
-根会话或 `main` 在需求整理定稿后，按需求名在 `docs/requirements/` 为每项需求创建或更新 Markdown 文件。进入实施时，派工和验收引用这份需求文档。需求范围或验收条件改变后，先更新原文档，再同步工单。 [需求文档说明](../../docs/requirements/README.md)
+根会话或 `main` 在需求首次定稿时，按上海时间和需求名创建 `docs/requirements/yyyyMMddHHmmss-<需求名>.md`。进入实施时，派工和验收引用这份需求文档。需求范围或验收条件改变后，沿用原文件名更新文档，再同步工单。 [需求文档说明](../../docs/requirements/README.md)
 
 ## 任务路线
 

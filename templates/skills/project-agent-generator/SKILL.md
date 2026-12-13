@@ -38,7 +38,7 @@ python3 -B "$project_agent_skill_dir/scripts/sync-template.py" record "$project_
 - 每个角色写明触发条件、必读资料、真实入口、可写范围、交接对象、验证命令及回报内容。存在独立代码边界、交接或验收场景时，再拆出有明确职责的角色。
 - 根会话负责与用户沟通，`main` 分流并核对交付。范围明确的常规任务走 Short。跨端或涉及数据、权限、公共契约的任务走 Standard，先定方案和验收条件，再派工实现、独立验证和只读审查。客户端限制嵌套委派时，由根会话按工单代发。
 - 将[需求澄清规则](references/flow-talk.md#需求澄清)写进目标项目的开发流程，并从根 `AGENTS.md` 索引。需要用户决定的关键歧义必须由根会话使用 Codex 的 `request_user_input` 交互式提问。当前会话只提供异步版本时，调用 `request_user_input_async`。
-- 按[需求文档参考](references/requirements.md)在目标项目维护 `docs/requirements/README.md`，从根 `AGENTS.md` 和开发流程引用。确认的需求按 `docs/requirements/<需求名>.md` 逐项归档，后续调整更新原文件。
+- 在目标项目维护 `docs/requirements/README.md`，从根 `AGENTS.md` 和开发流程引用。新需求首次定稿时，以目标项目约定的时区生成时间前缀，按 `docs/requirements/yyyyMMddHHmmss-<需求名>.md` 归档。后续调整沿用原路径。 [需求文档参考](references/requirements.md)
 - 工单明确任务 ID、目标、前置结果、可写路径和验收条件。生成配置同步与校验、任务记录与恢复入口。项目 Hook 按需启用。
 - 按结构参考中的目录树落位固定核心文件。保留项目已有规则、角色、技能、Hook 和 MCP 配置，增量合并本次生成内容。按实际需要创建可选路径，从角色 Markdown 同步同名的 Codex TOML，验证配置一致性和重复生成后的稳定性。
 - 按[分层测试方案](references/testing.md)和[验收与工具参考](references/verification.md)把适用的覆盖要求、运行入口和依赖接入写进目标项目。在每个具备测试的独立 Git 根维护 `docs/testing/README.md`。沿用现有框架与锁文件，补齐所需测试依赖和可执行入口，并运行实际用例后登记模板版本。

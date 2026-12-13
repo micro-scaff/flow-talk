@@ -12,7 +12,7 @@
 ├── docs/
 │   ├── requirements/
 │   │   ├── README.md
-│   │   └── <需求名>.md         按实际需求创建
+│   │   └── yyyyMMddHHmmss-<需求名>.md  首次定稿时创建
 │   └── testing/README.md       有测试的单项目或当前子模块
 ├── __test__/                   单项目或当前子模块的测试根
 ├── agent-harness/
@@ -61,7 +61,7 @@
 | 项目位置 | 内容 |
 | --- | --- |
 | `AGENTS.md` | 项目规则索引、按路径查阅的说明、根会话与编排职责、任务恢复入口及具体审查规则。 |
-| `docs/requirements/` | `README.md` 说明目录和命名规则。定稿的需求按需求名保存为独立 Markdown，更新同一需求时沿用原文件。 [需求文档参考](requirements.md) |
+| `docs/requirements/` | `README.md` 说明目录和命名规则。首次定稿的需求以时间和需求名命名，更新同一需求时沿用原文件。 [需求文档参考](requirements.md) |
 | `__test__/`、`docs/testing/README.md` | 测试及说明以实际项目根为准。有 Git 子模块时分别放在各自的根，单项目使用仓库根。 [验收规则](verification.md#测试画像与验收) |
 | `agent-harness/README.md` | 源文件、同步与校验、验证入口及任务恢复的使用说明。 |
 | `agent-harness/template-lock.json` | 已验收的上游模板版本、逐项应用记录和受管资产基线，由版本同步工具维护。 |
@@ -103,7 +103,7 @@
 
 ## 需求整理与归档
 
-根会话或 `main` 把每项整理定稿的需求写进项目根的 `docs/requirements/<需求名>.md`，需要实施时让派工与验收引用该文件。同一需求涉及范围或验收变化时更新原文件。按[需求文档参考](requirements.md)维护目录说明，保留项目已有需求及说明中的定制内容。
+根会话或 `main` 在新需求首次定稿时，按目标项目约定的时区生成时间前缀，写入项目根的 `docs/requirements/yyyyMMddHHmmss-<需求名>.md`。实施时让派工与验收引用该文件，同一需求后续调整沿用原路径。维护 `docs/requirements/README.md`，保留项目已有需求及目录说明中的定制内容。 [需求文档参考](requirements.md)
 
 ## 按任务安排角色与验证
 

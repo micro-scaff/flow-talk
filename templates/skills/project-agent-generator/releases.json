@@ -229,6 +229,20 @@
           "verification": "运行实际模块的非缓存入口并核对镜像包用例。按本次适用条件运行或记录其他层级的依赖状态及结果。"
         }
       ]
+    },
+    {
+      "version": "1.6.0",
+      "contentSha256": "15f01ac706fab90a72a431087b1596233ab85c920ecd3fb9eded015c6ba2c74e",
+      "changes": [
+        {
+          "id": "requirements-documentation",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "docs/requirements/README.md",
+          "instruction": "按 references/requirements.md 更新目录说明、根 AGENTS.md 和开发流程。新需求首次定稿时按项目约定的时区生成时间前缀，使用 docs/requirements/yyyyMMddHHmmss-<需求名>.md 归档。后续调整沿用原路径。保留 README.md 作为目录说明，保留既有需求和项目定制，在授权范围内迁移旧文件并同步引用。",
+          "verification": "核对项目规则、开发流程与目录说明的归档约定一致。确认新需求使用首次定稿时间命名，同一需求变更后路径一致，既有需求正文保留，迁移后的引用可访问。"
+        }
+      ]
     }
   ]
 }

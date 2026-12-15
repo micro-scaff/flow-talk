@@ -45,7 +45,7 @@ JSON
 ## 阶段文档和改动
 
 - Short 至少保存 `plan.md`、`verification.md` 和 `summary.md`。直接在计划里列明目标、改动范围和验收。任务有技术方案时，在 `plan.md` 中链接方案文件。验证未执行时在验证文档里写明原因。
-- Standard 随阶段保存 `plan.md`、`design.md`、`spec.md`、`tasks.md`、`test-cases.md`、`verification.md`、`review.md` 和 `summary.md`。`design.md` 记录设计阶段摘要和 `docs/design/` 下方案正文的相对链接。测试或审查记录注明实际看到的证据。命令检查记录执行目录、命令、结果和必要的失败摘要。
+- Standard 随阶段保存 `plan.md`、`design.md`、`spec.md`、`tasks.md`、`test-cases.md`、`verification.md`、`review.md` 和 `summary.md`。`design.md` 记录设计阶段摘要，并用相对链接指向项目 `docs/` 中对应事项的「技术方案」章节。测试或审查记录注明实际看到的证据。命令检查记录执行目录、命令、结果和必要的失败摘要。
 - 参照 `baseline.json` 以及当前工单的实际差异核对每批改动。`change` 的 `paths` 使用从 Flow Talk 根目录起算的路径，`summary` 写明原因、行为或契约变化、已跑的验证或待验证项。并行的角色分别回报各自的批次。
 - `summary.md` 包含交付结果、实际检查和后续事项，用相对链接指向 `changes.md` 以及已生成的验证和审查文档。核对阶段证据与未完成工单后再写任务终态。
 

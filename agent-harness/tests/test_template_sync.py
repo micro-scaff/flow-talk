@@ -17,9 +17,24 @@ TESTER_SOURCE = "agent-harness/agents/tester.md"
 TESTER_CONFIG = ".codex/agents/tester.toml"
 REQUIREMENTS_README = "docs/requirements/README.md"
 DESIGN_README = "docs/design/README.md"
+SPEC_README = "docs/SPEC/README.md"
 
 
 class PublishedTemplateTests(unittest.TestCase):
+    def test_docs_readme_tree_example_uses_plain_text_and_purpose_notes(self):
+        """模板的目录示例只展示实际路径和用途，不含 HTML 或链接。"""
+        reference = (SKILL / "references/flow-talk.md").read_text(encoding="utf-8")
+        section = reference.partition("## 文档目录树\n")[2].partition("\n## ")[0]
+        self.assertEqual(section.count("```tree\n"), 1)
+        tree, closing, _ = section.partition("```tree\n")[2].partition("\n```")
+        self.assertTrue(closing)
+        self.assertNotRegex(tree, r"<[^>]+>|\[[^\]]*\]\(|https?://")
+        lines = tree.splitlines()
+        self.assertEqual(lines[0], "docs/")
+        self.assertIn("README.md", tree)
+        for line in lines[1:]:
+            self.assertRegex(line, r"^[├└]── .+\s+#\s+\S")
+
     def test_checked_in_skill_matches_its_release(self):
         result = subprocess.run(
             [sys.executable, str(SKILL / "scripts/sync-template.py"), "check-release"], cwd=ROOT,
@@ -312,7 +327,7 @@ class TemplateSyncTests(unittest.TestCase):
         self.assertEqual([path.stat().st_mtime_ns for path in tracked], modified)
 
     def test_published_upgrade_requires_design_readme_even_when_previously_recorded(self):
-        """旧项目锁曾接受缺失的方案说明时，升级前须补齐该固定文件。"""
+        """沿用旧布局的项目即使曾登记方案归档规则，仍需完整索引。"""
         old_lock = self.seed_published_lock("1.10.0")
         design_key = "1.7.0:design-documentation"
         self.assertIn(design_key, self.read_lock()["applied"])
@@ -341,6 +356,147 @@ class TemplateSyncTests(unittest.TestCase):
         self.assertIn(design_key, lock["applied"])
         self.assertEqual(readme.read_text(encoding="utf-8"), readme_text)
         self.assertEqual(design.read_text(encoding="utf-8"), design_text)
+
+    def test_published_documentation_retention_preserves_archives_on_upgrade(self):
+        """升级只登记归并规则，既有归档和定制索引由项目维护。"""
+        self.check_documentation_upgrade("1.11.0", "1.12.0:documentation-retention", {
+            "docs/prd/v1.0.0.md": "# Original PRD\n",
+            REQUIREMENTS_README: "# 需求索引\n\n[已结项](20261213143005-消息撤回.md)\n",
+            "docs/requirements/20261213143005-消息撤回.md": "# 消息撤回\n\n保留已验收的边界。\n",
+            DESIGN_README: "# 方案索引\n\n[历史方案](消息撤回.md)\n",
+            "docs/design/消息撤回.md": "# 消息撤回\n\n项目定制内容。\n",
+        })
+
+    def test_published_upgrade_preserves_full_text_and_legacy_index(self):
+        """已有历史正文和验收结论保持原样，仅剩摘要时也不自动迁移或补写。"""
+        self.check_documentation_upgrade("1.12.0", "1.13.0:documentation-retention", {
+            REQUIREMENTS_README: "# 需求索引\n\n[已结项](历史.md#消息撤回)\n",
+            "docs/requirements/历史.md": "## 消息撤回\n\n撤回后保留占位。\n\n验收通过。\n",
+            DESIGN_README: "# 方案索引\n\n消息撤回方案仅留摘要，原文待核实。\n",
+        })
+
+    def test_published_upgrade_accepts_complete_legacy_indexes_without_migration(self):
+        """升级保留完整的两个旧索引，普通规格说明也不受影响。"""
+        self.check_documentation_upgrade("1.13.0", "1.14.0:item-documentation", {
+            REQUIREMENTS_README: "# 需求清单\n",
+            DESIGN_README: "# 设计清单\n",
+            SPEC_README: "# 业务规格\n",
+        }, expected_path=SPEC_README)
+
+    def test_published_history_naming_preserves_existing_archives_and_active_items(self):
+        """升级只登记命名规则，旧历史、带时间的历史和在用事项均保持原样。"""
+        for path in (REQUIREMENTS_README, DESIGN_README):
+            (self.project / path).unlink()
+        self.check_documentation_upgrade("1.14.0", "1.15.0:documentation-retention", {
+            SPEC_README: "# 项目规格\n\n## 需求与方案\n\n[搜索](搜索.md)\n",
+            "docs/SPEC/搜索.md": "# 搜索\n\n仍在评审。\n",
+            "docs/ARCHIVE/历史方案.md": "# 旧版方案\n\n保留现有路径。\n",
+            "docs/ARCHIVE/20261213143005-消息撤回.md": "# 消息撤回\n\n保留撤回记录。\n\n验收通过。\n",
+        })
+
+    def test_published_docs_readme_tree_preserves_custom_content(self):
+        """目录树作为待核验指令发布，升级和重复同步保留项目定制目录与正文。"""
+        key = "1.16.0:docs-readme-tree"
+        change = self.check_documentation_upgrade("1.15.0", key, {
+            "docs/README.md": "# 团队文档\n\n[交接说明](维护/交接.md)\n",
+            "docs/维护/交接.md": "# 交接说明\n\n保留项目专用维护步骤。\n",
+            REQUIREMENTS_README: "# 定制需求清单\n",
+            DESIGN_README: "# 定制方案清单\n",
+        }, expected_path="docs/README.md")
+        self.assertEqual(change["operation"], "add")
+        guidance = change["instruction"] + change["verification"]
+        for term in ("标题", "tree", "HTML", "链接"):
+            self.assertIn(term, guidance)
+
+        readme = self.project / "docs/README.md"
+        before = [(path.read_bytes(), path.stat().st_mtime_ns) for path in (readme, self.lock)]
+        retry = self.sync("preview", skill=SKILL)
+        self.assertNotIn(key, self.states(retry))
+        decisions = self.decisions_without_optional_features(retry)
+        self.sync("apply", decisions, skill=SKILL)
+        self.sync("record", decisions, skill=SKILL)
+        self.assertEqual([(path.read_bytes(), path.stat().st_mtime_ns) for path in (readme, self.lock)], before)
+
+    def check_documentation_upgrade(self, previous_version, key, documents,
+                                    expected_path="agent-harness/workflows/development.md"):
+        old_lock = self.seed_published_lock(previous_version)
+        for path, text in documents.items():
+            self.write(self.project / path, text)
+
+        preview = self.sync("preview", skill=SKILL)
+        change = next(item for item in preview["changes"] if item["key"] == key)
+        self.assertEqual((change["kind"], change["path"], change["status"]),
+                         ("instruction", expected_path, "review"))
+        decisions = self.decisions_without_optional_features(preview)
+        del decisions[key]
+        self.assertIn(f"{key} review", self.sync("record", decisions, succeeds=False, skill=SKILL))
+        self.assertEqual(self.lock.read_bytes(), old_lock)
+
+        decisions[key] = "satisfied"
+        self.sync("apply", decisions, skill=SKILL)
+        self.assertEqual(self.lock.read_bytes(), old_lock)
+        self.sync("record", decisions, skill=SKILL)
+        self.assertIn(key, self.read_lock()["applied"])
+        self.assertEqual(self.read_lock()["version"], preview["targetVersion"])
+        recorded = self.lock.read_bytes()
+        self.sync("record", decisions, skill=SKILL)
+        self.assertEqual(self.lock.read_bytes(), recorded)
+        actual = {str(path.relative_to(self.project)): path.read_bytes()
+                  for path in (self.project / "docs").rglob("*") if path.is_file()}
+        self.assertEqual(actual, {path: text.encode("utf-8") for path, text in documents.items()})
+        return change
+
+    def test_initial_sync_with_item_index_does_not_create_legacy_directories(self):
+        """首次登记按事项归档的项目只需要 SPEC 索引。"""
+        for path in (REQUIREMENTS_README, DESIGN_README):
+            readme = self.project / path
+            readme.unlink()
+            readme.parent.rmdir()
+        index = self.write(self.project / SPEC_README, "# 规格\n\n## 需求与方案\n\n[撤回](撤回.md)\n")
+        item = self.write(index.with_name("撤回.md"), "# 撤回\n\n## 需求与验收\n\n## 技术方案\n")
+        original = (index.read_bytes(), item.read_bytes())
+        preview = self.sync("preview", skill=SKILL)
+        decisions = self.decisions_without_optional_features(preview)
+        self.sync("apply", decisions, skill=SKILL)
+        self.sync("record", decisions, skill=SKILL)
+        self.assertIn("1.14.0:item-documentation", self.read_lock()["applied"])
+        recorded = self.lock.read_bytes()
+        self.sync("record", decisions, skill=SKILL)
+        self.assertEqual(self.lock.read_bytes(), recorded)
+        self.assertEqual((index.read_bytes(), item.read_bytes()), original)
+        for path in (REQUIREMENTS_README, DESIGN_README):
+            self.assertFalse((self.project / path).parent.exists())
+
+    def test_upgrade_rejects_generic_spec_and_examples_until_item_index_is_ready(self):
+        """旧索引缺项时，正文、代码示例和注释中的标题不能绕过校验。"""
+        old_lock = self.seed_published_lock("1.13.0")
+        (self.project / DESIGN_README).unlink()
+        index = self.project / SPEC_README
+        preview = self.sync("preview", skill=SKILL)
+        decisions = self.decisions_without_optional_features(preview)
+        self.sync("apply", decisions, skill=SKILL)
+        for content in (
+            "# 业务规格\n",
+            "# 业务规格\n\n### 需求与方案\n\n## 需求与方案示例\n",
+            "    ## 需求与方案\n\n````md\n```\n## 需求与方案\n````\n",
+            "~~~markdown\n## 需求与方案\n~~~\n",
+            "<!--\n## 需求与方案\n-->\n\n<pre>\n## 需求与方案\n</pre>\n",
+            "<div><!--\n## 需求与方案\n--></div>\n",
+            "<details>\n<summary>说明</summary>\n## 需求与方案\n</details>\n",
+        ):
+            with self.subTest(content=content):
+                self.write(index, content)
+                error = self.sync("record", decisions, succeeds=False, skill=SKILL)
+                self.assertIn(DESIGN_README, error)
+                self.assertIn(SPEC_README, error)
+                self.assertEqual(self.lock.read_bytes(), old_lock)
+                self.assertEqual(index.read_text(encoding="utf-8"), content)
+
+        self.write(index, "# 业务规格\n\n~~~\n## 示例\n~~~\n\n"
+                          "<details>\n<summary>说明</summary>\n\n## 需求与方案\n\n</details>\n")
+        self.sync("record", decisions, skill=SKILL)
+        self.assertEqual(self.read_lock()["version"], preview["targetVersion"])
+        self.assertFalse((self.project / DESIGN_README).exists())
 
     def test_layout_requires_exact_role_config_names_without_rejecting_manual_entries(self):
         """核对 tester 与普通角色都需要大小写完全一致的磁盘入口。"""

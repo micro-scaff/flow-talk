@@ -19,13 +19,13 @@
 
 跨端验收、浏览器批注、GitHub 或 Figma 连接、Codex PR Review 和安全审查按 `agent-harness/workflows/codex-tools.md` 选择入口。
 
-## 需求整理
+## 需求与方案
 
-整理定稿的需求必须写入项目根目录的 `docs/requirements/yyyyMMddHHmmss-<需求名>.md`。时间前缀取首次定稿的上海时间。同一需求有补充或变更时，沿用原文件名更新。 [需求文档说明](docs/requirements/README.md)
+按事项维护[需求与方案](docs/SPEC/README.md#需求与方案)。先查已有文档，新事项使用 `docs/SPEC/<事项名>.md`。首次定稿的上海时间写在页内。同一事项在原页更新「需求与验收」和「技术方案」章节。
 
-## 技术方案归档
+仅要求出方案时也要保存方案正文。实施和验收工单引用相应章节，任务日志记录文档路径。具体写法见[文档约定](docs/CONVENTIONS.md#需求与方案)。
 
-所有技术方案必须保存为项目根目录 `docs/design/` 下的 Markdown 文档，包括仅要求出方案时的交付物。方案有补充或变更时更新原文件。实施和验收工单引用该文档，任务日志记录方案路径。 [技术方案目录](docs/design/README.md)
+[历史文档](docs/SPEC/README.md#历史全文)按功能保存为 `docs/ARCHIVE/yyyyMMddHHmmss-功能名称.md`。时间取首次定稿的上海时间，同一功能的需求、方案和验收结论保留在同一页。后续修订沿用文件名。见[归档流程](agent-harness/workflows/development.md#历史文档归并)。
 
 ## 任务记录与恢复
 

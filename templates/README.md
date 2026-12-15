@@ -17,6 +17,12 @@ python3 -B "$skill_dir/scripts/sync-template.py" preview "$project_root"
 
 根据预览结果合并适用的 `instruction`，通过 `apply` 同步受管资产。完成实际检查后再 `record`，以目标项目已有或已生成的 `agent-harness/scripts/sync-codex.py` 同步 Codex 入口、校验结构并登记版本。项目锁随目标项目提交，记录上次验证通过的模板版本。 [同步步骤和决定文件](skills/project-agent-generator/SKILL.md#匹配模板版本并同步)
 
+新项目的 `docs/README.md` 只包含标题和一个纯文本 `tree` 代码块，列出 `docs/` 下的一级目录和直属文件，简注各自用途。升级时按[文档目录树](skills/project-agent-generator/references/flow-talk.md#文档目录树)增量合并，保留项目已有说明。
+
+新项目按[事项](skills/project-agent-generator/references/requirements.md)归档。在 `docs/SPEC/README.md` 的 `## 需求与方案` 下链接各事项页。旧项目可继续使用完整的 `docs/requirements/README.md` 和 `docs/design/README.md`。仅有普通规格说明时，登记仍会提示缺少的归档入口。
+
+新归档的历史资料按功能保存为 `yyyyMMddHHmmss-功能名称.md`，前缀取项目时区的首次定稿时间。每页保留该功能的需求、方案和验收结论全文。模板升级保留在用事项、既有文件名、索引和定制内容。若旧资料仅剩摘要，先报告缺口，获准后按[历史文档归并](skills/project-agent-generator/references/flow-talk.md#历史文档归并)恢复全文。
+
 ## 发布新版本
 
 1. 在 [`releases.json`](skills/project-agent-generator/releases.json) 末尾追加高于当前版本的 `MAJOR.MINOR.PATCH` 发布项。已发布的版本和变更条目按发布时的内容保留。逐项记录目标项目需要同步的变更；仅维护生成工具时可使用空的 `changes`。

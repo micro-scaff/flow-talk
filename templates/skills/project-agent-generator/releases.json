@@ -397,6 +397,76 @@
           "verification": "校验单文件夹或多根适用配置能解析。多根时核对默认折叠和资源模式的设置层级，并用同目录源码与测试样例确认匹配。"
         }
       ]
+    },
+    {
+      "version": "1.12.0",
+      "contentSha256": "574f3184e879c66a46097876c7b7b8c1758b504d64d65e37df14153fe74bf6e8",
+      "changes": [
+        {
+          "id": "documentation-retention",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "agent-harness/workflows/development.md",
+          "instruction": "按 references/flow-talk.md 的历史文档归并一节补充开发流程，从根 AGENTS.md、docs/requirements/README.md 和 docs/design/README.md 引用。模板同步保留已有文档与定制。用户授权后才可另行归并已结束或废弃且可恢复的材料。",
+          "verification": "核对两份目录说明、原始 PRD 及已有需求和方案均保留，现行文档的归档方式不变。确认规则覆盖授权范围、变更及依赖检查、验收与决策摘要、原路径及版本追溯、引用更新和重启时恢复原名。"
+        }
+      ]
+    },
+    {
+      "version": "1.13.0",
+      "contentSha256": "e6866f9ff35b4b2de50c9234100792091200b3032635dd55726f26ceada83406",
+      "changes": [
+        {
+          "id": "documentation-retention",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "agent-harness/workflows/development.md",
+          "instruction": "按 references/flow-talk.md 的历史文档归并规则更新开发流程与根 AGENTS.md 入口。历史需求、方案和所附验收结论全文保存在项目 docs/，agent-harness/ 仅提供通用规则与入口。保留目标项目定制，同步时不自动迁移、删除或重写原件及索引。仅剩摘要时报告缺口，获准后恢复全文。",
+          "verification": "核对两份归档目录说明、原始 PRD 和在用文档均保留。确认授权归并须在 docs/ 逐项核实全文和引用，历史提交、索引、摘要或日志不能替代正文。核对再次启动同一事项沿用原路径与首次定稿时间。"
+        }
+      ]
+    },
+    {
+      "version": "1.14.0",
+      "contentSha256": "b67c9e45404c8375b7abda853b90bbd725595d980e27605b4b4c85a063dd555a",
+      "changes": [
+        {
+          "id": "item-documentation",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "docs/SPEC/README.md",
+          "instruction": "按 references/requirements.md 核对归档约定与项目入口。新项目在 docs/SPEC/README.md 的「## 需求与方案」下索引 docs/SPEC/<事项名>.md。首次定稿时间写入正文，按需在同一页维护「需求与验收」和「技术方案」。首次生成与跨版本升级均按此约定核验历史条目的路径要求。沿用完整旧索引的项目无需迁移。",
+          "verification": "确认二级标题有效或 docs/requirements/README.md 和 docs/design/README.md 同时存在。普通规格页不能代替归档索引。核对原件、索引、项目定制及 docs/ 中的历史全文保留，模板同步不自动迁移、删除或重写项目材料。"
+        }
+      ]
+    },
+    {
+      "version": "1.15.0",
+      "contentSha256": "302e32969c90950579c3b34b91de02f31963be0ac9a480bc20d651957a0fb85c",
+      "changes": [
+        {
+          "id": "documentation-retention",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "agent-harness/workflows/development.md",
+          "instruction": "按 references/flow-talk.md 的历史文档归并规则更新项目指引。新增历史文档按功能保存为 yyyyMMddHHmmss-功能名称.md，使用项目时区的首次定稿时间，精确到秒，保留原功能名称。同一功能的需求、技术方案和验收结论全文合并在一页，修订沿用原名。",
+          "verification": "核对历史文档命名示例与索引，保留在用事项和已有归档。模板同步不自动改名、迁移、删除或重写项目文档，也不要求现有文件改名。"
+        }
+      ]
+    },
+    {
+      "version": "1.16.0",
+      "contentSha256": "7e9cf08c54653540adbe702f93934326a1d4bdacd1ac68fa05e40d94870d43c8",
+      "changes": [
+        {
+          "id": "docs-readme-tree",
+          "kind": "instruction",
+          "operation": "add",
+          "path": "docs/README.md",
+          "instruction": "按 references/flow-talk.md 的文档目录树约定维护 docs/README.md。新建时只写一级标题和一个纯文本 tree 代码块。只列 docs/ 的一级目录和直属文件，包括本页，用 # 简注用途。将一级条目变动时同步更新目录树的要求写入项目规则。升级时增量合并，保留已有说明和定制布局。",
+          "verification": "逐项核对一级目录和直属文件的名称、大小写和用途。新建目录树不展开子目录，树内无 HTML、链接或表格。确认原有说明、专题索引和归档正文均保留。"
+        }
+      ]
     }
   ]
 }

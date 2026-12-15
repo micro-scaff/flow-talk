@@ -1,6 +1,7 @@
 """只读校验目标项目的 Agent Harness 目录结构。"""
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -13,13 +14,61 @@ REQUIRED_FILES = (
     "agent-harness/workflows/logging.md",
     "agent-harness/scripts/sync-codex.py",
     "agent-harness/scripts/run-log.py",
-    "docs/design/README.md",
-    "docs/requirements/README.md",
     "log/reference/README.md",
+)
+LEGACY_INDEXES = ("docs/requirements/README.md", "docs/design/README.md")
+ITEM_INDEX = "docs/SPEC/README.md"
+HTML_BLOCK = re.compile(
+    r" {0,3}</?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|"
+    r"dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|"
+    r"head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|"
+    r"p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:\s|/?>|$)",
+    re.IGNORECASE,
 )
 ROLE_SOURCES = Path("agent-harness/agents")
 ROLE_CONFIGS = Path(".codex/agents")
 REQUIRED_ROLE = "tester"
+
+
+def has_item_section(index: Path) -> bool:
+    """识别事项索引的二级标题，跳过代码示例、HTML 块和注释。"""
+    if not index.is_file():
+        return False
+    try:
+        lines = index.read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, UnicodeError):
+        return False
+
+    fence = ""
+    html_end = ""
+    html_block = False
+    for line in lines:
+        marker = re.fullmatch(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        # 普通 HTML 块在空行结束，注释和原始文本元素则等待结束标记。
+        if not line.strip():
+            html_block = False
+            continue
+        if html_end:
+            if html_end in line.lower():
+                html_end = ""
+            continue
+        if html_block:
+            continue
+        if marker:
+            fence = marker[1]
+        elif html := re.match(r" {0,3}(?:<!--|<(pre|script|style|textarea)\b)", line.lower()):
+            end = f"</{html[1]}>" if html[1] else "-->"
+            if end not in line.lower():
+                html_end = end
+        elif HTML_BLOCK.match(line):
+            html_block = True
+        elif re.fullmatch(r" {0,3}##[ \t]+需求与方案(?:[ \t]+#+)?[ \t]*", line):
+            return True
+    return False
 
 
 def check_layout(project: Path) -> list[str]:
@@ -36,6 +85,12 @@ def check_layout(project: Path) -> list[str]:
         for relative_path in REQUIRED_FILES
         if not (project / relative_path).is_file()
     ]
+    missing = [path for path in LEGACY_INDEXES if not (project / path).is_file()]
+    if missing and not has_item_section(project / ITEM_INDEX):
+        problems.append(
+            f"请核对归档入口。按事项归档需在 {ITEM_INDEX} 设置二级标题「## 需求与方案」。"
+            f"沿用旧布局时缺少文件：{'、'.join(missing)}"
+        )
     roles = sorted(
         source for source in (project / ROLE_SOURCES).glob("*.md")
         if source.is_file() and source.name.lower() != "readme.md"

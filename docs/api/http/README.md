@@ -1,6 +1,6 @@
 # HTTP 接口
 
-[返回接口指南](../README.md) · [消息查询与回执](消息查询与回执.md) · [WebSocket 连接](../WEBSOCKET/README.md)
+[返回接口指南](../README.md) · [消息查询与回执](消息查询与回执.md) · [WebSocket 连接](../websocket/README.md)
 
 ## 请求和响应
 
@@ -18,7 +18,7 @@ Web 使用同源 `/api` 路径。受保护的业务接口需要 `Authorization: 
 | `POST /api/auth/external` | `provider`、`access_token`。用户中心的提供方值为 `user-center` | 本系统的 `user` 和 `token` |
 | `GET /api/me` | 登录令牌 | 当前用户资料，同时设置媒体会话 Cookie |
 | `POST /api/auth/logout` | 无请求体 | `null`，清除浏览器媒体 Cookie。客户端另行清理本地登录态 |
-| `POST /api/ws/ticket` | 登录令牌，无请求体 | `ticket`，用于[建立 WebSocket 连接](../WEBSOCKET/README.md) |
+| `POST /api/ws/ticket` | 登录令牌，无请求体 | `ticket`，用于[建立 WebSocket 连接](../websocket/README.md) |
 | `GET /api/users` | 查询参数 `keyword`、`limit`、`offset` 等，通讯录可用 `all=true` | 用户数组 |
 | `POST /api/users/presence` | `user_id` | 在线状态、连接数与版本 |
 | `POST /api/users/presence/batch` | `type` 可选 `all`、`online`、`offline`、`specified`，指定人员时传 `user_ids` | 含用户资料与在线状态的数组 |
@@ -39,7 +39,7 @@ Web 使用同源 `/api` 路径。受保护的业务接口需要 `Authorization: 
 | `PATCH /api/conversations/members/role` | `conversation_id`、`user_id`、`role` | 更新后的成员 |
 | `POST /api/conversations/leave` | `conversation_id` | `null` |
 
-群管理权限见[账号与会话权限](../../SPEC/账号与会话权限.md)。发送消息用 `POST /api/conversations/messages`，请求体对应 [WebSocket 发送示例](../WEBSOCKET/消息事件.md)中的 `payload`，成功返回正式消息对象。翻页、搜索、撤回和已读操作见[消息查询与回执](消息查询与回执.md)。
+群管理权限见[账号与会话权限](../../spec/账号与会话权限.md)。发送消息用 `POST /api/conversations/messages`，请求体对应 [WebSocket 发送示例](../websocket/消息事件.md)中的 `payload`，成功返回正式消息对象。翻页、搜索、撤回和已读操作见[消息查询与回执](消息查询与回执.md)。
 
 ## 设备和资源
 

@@ -17,7 +17,8 @@ TESTER_SOURCE = "agent-harness/agents/tester.md"
 TESTER_CONFIG = ".codex/agents/tester.toml"
 REQUIREMENTS_README = "docs/requirements/README.md"
 DESIGN_README = "docs/design/README.md"
-SPEC_README = "docs/SPEC/README.md"
+SPEC_README = "docs/spec/README.md"
+LEGACY_SPEC_README = "docs/SPEC/README.md"
 
 
 class PublishedTemplateTests(unittest.TestCase):
@@ -32,6 +33,8 @@ class PublishedTemplateTests(unittest.TestCase):
         lines = tree.splitlines()
         self.assertEqual(lines[0], "docs/")
         self.assertIn("README.md", tree)
+        self.assertIn("spec/", tree)
+        self.assertIn("archive/", tree)
         for line in lines[1:]:
             self.assertRegex(line, r"^[├└]── .+\s+#\s+\S")
 
@@ -380,15 +383,15 @@ class TemplateSyncTests(unittest.TestCase):
         self.check_documentation_upgrade("1.13.0", "1.14.0:item-documentation", {
             REQUIREMENTS_README: "# 需求清单\n",
             DESIGN_README: "# 设计清单\n",
-            SPEC_README: "# 业务规格\n",
-        }, expected_path=SPEC_README)
+            LEGACY_SPEC_README: "# 业务规格\n",
+        }, expected_path=LEGACY_SPEC_README)
 
     def test_published_history_naming_preserves_existing_archives_and_active_items(self):
         """升级只登记命名规则，旧历史、带时间的历史和在用事项均保持原样。"""
         for path in (REQUIREMENTS_README, DESIGN_README):
             (self.project / path).unlink()
         self.check_documentation_upgrade("1.14.0", "1.15.0:documentation-retention", {
-            SPEC_README: "# 项目规格\n\n## 需求与方案\n\n[搜索](搜索.md)\n",
+            LEGACY_SPEC_README: "# 项目规格\n\n## 需求与方案\n\n[搜索](搜索.md)\n",
             "docs/SPEC/搜索.md": "# 搜索\n\n仍在评审。\n",
             "docs/ARCHIVE/历史方案.md": "# 旧版方案\n\n保留现有路径。\n",
             "docs/ARCHIVE/20261213143005-消息撤回.md": "# 消息撤回\n\n保留撤回记录。\n\n验收通过。\n",
@@ -446,8 +449,23 @@ class TemplateSyncTests(unittest.TestCase):
         self.assertEqual(actual, {path: text.encode("utf-8") for path, text in documents.items()})
         return change
 
+    def test_published_lowercase_directories_preserve_uppercase_project_paths(self):
+        """旧项目升级仅登记新规则，不改名或另建小写目录。"""
+        for path in (REQUIREMENTS_README, DESIGN_README):
+            readme = self.project / path
+            readme.unlink()
+            readme.parent.rmdir()
+        change = self.check_documentation_upgrade("1.16.0", "1.17.0:item-documentation", {
+            LEGACY_SPEC_README: "# 项目规格\n\n## 需求与方案\n\n[查询](查询.md)\n",
+            "docs/SPEC/查询.md": "# 查询\n\n项目专用需求。\n",
+            "docs/ARCHIVE/20261213143005-消息撤回.md": "# 消息撤回\n\n保留旧记录。\n",
+        }, expected_path=SPEC_README)
+        self.assertEqual(change["operation"], "update")
+        self.assertIn("docs/archive/", change["instruction"])
+        self.assertEqual({path.name for path in (self.project / "docs").iterdir()}, {"SPEC", "ARCHIVE"})
+
     def test_initial_sync_with_item_index_does_not_create_legacy_directories(self):
-        """首次登记按事项归档的项目只需要 SPEC 索引。"""
+        """首次登记按事项归档的项目只需要小写 spec 目录中的索引。"""
         for path in (REQUIREMENTS_README, DESIGN_README):
             readme = self.project / path
             readme.unlink()
@@ -460,12 +478,12 @@ class TemplateSyncTests(unittest.TestCase):
         self.sync("apply", decisions, skill=SKILL)
         self.sync("record", decisions, skill=SKILL)
         self.assertIn("1.14.0:item-documentation", self.read_lock()["applied"])
+        self.assertIn("1.17.0:item-documentation", self.read_lock()["applied"])
         recorded = self.lock.read_bytes()
         self.sync("record", decisions, skill=SKILL)
         self.assertEqual(self.lock.read_bytes(), recorded)
         self.assertEqual((index.read_bytes(), item.read_bytes()), original)
-        for path in (REQUIREMENTS_README, DESIGN_README):
-            self.assertFalse((self.project / path).parent.exists())
+        self.assertEqual({path.name for path in (self.project / "docs").iterdir()}, {"spec"})
 
     def test_upgrade_rejects_generic_spec_and_examples_until_item_index_is_ready(self):
         """旧索引缺项时，正文、代码示例和注释中的标题不能绕过校验。"""
@@ -475,6 +493,15 @@ class TemplateSyncTests(unittest.TestCase):
         preview = self.sync("preview", skill=SKILL)
         decisions = self.decisions_without_optional_features(preview)
         self.sync("apply", decisions, skill=SKILL)
+        for path in ("docs/Spec/README.md", "docs/spec/readme.md"):
+            with self.subTest(path=path):
+                misplaced = self.write(self.project / path, "## 需求与方案\n")
+                error = self.sync("record", decisions, succeeds=False, skill=SKILL)
+                self.assertIn(SPEC_README, error)
+                self.assertIn(LEGACY_SPEC_README, error)
+                self.assertEqual(self.lock.read_bytes(), old_lock)
+                misplaced.unlink()
+                misplaced.parent.rmdir()
         for content in (
             "# 业务规格\n",
             "# 业务规格\n\n### 需求与方案\n\n## 需求与方案示例\n",

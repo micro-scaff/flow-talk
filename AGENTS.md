@@ -21,11 +21,11 @@
 
 ## 需求与方案
 
-按事项维护[需求与方案](docs/SPEC/README.md#需求与方案)。先查已有文档，新事项使用 `docs/SPEC/<事项名>.md`。首次定稿的上海时间写在页内。同一事项在原页更新「需求与验收」和「技术方案」章节。
+按事项维护[需求与方案](docs/spec/README.md#需求与方案)。先查已有文档，新事项使用 `docs/spec/<事项名>.md`。首次定稿的上海时间写在页内。同一事项在原页更新「需求与验收」和「技术方案」章节。
 
 仅要求出方案时也要保存方案正文。实施和验收工单引用相应章节，任务日志记录文档路径。具体写法见[文档约定](docs/CONVENTIONS.md#需求与方案)。
 
-[历史文档](docs/SPEC/README.md#历史全文)按功能保存为 `docs/ARCHIVE/yyyyMMddHHmmss-功能名称.md`。时间取首次定稿的上海时间，同一功能的需求、方案和验收结论保留在同一页。后续修订沿用文件名。见[归档流程](agent-harness/workflows/development.md#历史文档归并)。
+[历史文档](docs/spec/README.md#历史全文)按功能保存为 `docs/archive/yyyyMMddHHmmss-功能名称.md`。时间取首次定稿的上海时间，同一功能的需求、方案和验收结论保留在同一页。后续修订沿用文件名。见[归档流程](agent-harness/workflows/development.md#历史文档归并)。
 
 ## 任务记录与恢复
 

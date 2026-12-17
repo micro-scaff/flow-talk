@@ -15,7 +15,7 @@ description: 根据当前项目生成或增量同步项目级 Codex Agent 配置
 
 匹配发布条目时，按当前[业务单测目录](references/testing.md#业务单测目录)确定落位和验收方式。从早于 `1.4.0` 的版本直接升级时，同样使用当前策略覆盖历史条目中固定使用根 `__test__/` 或迁移测试文件的要求。沿用目标项目已有的有效路径和工具，缺少约定时在被测源码同目录新建独立测试文件。其他适用的历史要求按发布顺序核对。
 
-首次生成和跨版本升级时，按[当前归档约定](references/requirements.md)核验历史条目中的需求、方案与索引路径。按事项归档的项目无需补建旧目录，沿用完整旧索引的项目也无需迁移。逐项核验等效内容后再登记。
+首次生成和跨版本升级时，按[当前归档约定](references/requirements.md)核验历史条目中的需求、方案与索引路径。新项目在 `docs/` 下使用小写目录名，文件名保持原样。升级沿用已有目录、索引与定制，不另建仅大小写不同的目录。逐项核验等效内容后再登记。
 
 1. 修改前运行 `python3 -B "$project_agent_skill_dir/scripts/sync-template.py" preview "$project_root"`，查看 `currentVersion`、`targetVersion` 和 `changes`。没有项目锁时会从首版列出待检查条目。已同步的项目按待处理版本列出更新。用户只要求方案时，结合预览给出拟议改动与验收方法。
 2. 用目标项目证据核对各项的 `when`、`instruction` 和 `path`。适用的条件 `asset` 记为 `applicable`，条件不满足的条目记为 `not-applicable`。将决定放入临时 JSON 对象，带 `--decisions` 再次预览资产增删、更新和 `conflict`。条件资产已有受管基线时，预览会核对实际文件。项目条件发生变化时重新匹配此前未应用的条目。
@@ -42,9 +42,9 @@ python3 -B "$project_agent_skill_dir/scripts/sync-template.py" record "$project_
 - 每个角色写明触发条件、必读资料、真实入口、可写范围、交接对象、验证命令及回报内容。存在独立代码边界、交接或验收场景时，再拆出有明确职责的角色。
 - 根会话负责与用户沟通，`main` 分流并核对交付。范围明确的常规任务走 Short。跨端或涉及数据、权限、公共契约的任务走 Standard，先定方案和验收条件，再派工实现、独立验证和只读审查。客户端限制嵌套委派时，由根会话按工单代发。
 - 将[需求澄清规则](references/flow-talk.md#需求澄清)写进目标项目的开发流程，并从根 `AGENTS.md` 索引。需要用户决定的关键歧义必须由根会话使用 Codex 的 `request_user_input` 交互式提问。当前会话只提供异步版本时，调用 `request_user_input_async`。
-- 从根 `AGENTS.md` 和开发流程引用项目归档索引。新项目在 `docs/SPEC/README.md` 的 `## 需求与方案` 下登记 `docs/SPEC/<事项名>.md`。首次定稿时间写入正文，同一事项按需维护「需求与验收」和「技术方案」章节。 [事项归档](references/requirements.md)
+- 从根 `AGENTS.md` 和开发流程引用项目归档索引。新项目在 `docs/spec/README.md` 的 `## 需求与方案` 下登记 `docs/spec/<事项名>.md`。首次定稿时间写入正文，同一事项按需维护「需求与验收」和「技术方案」章节。 [事项归档](references/requirements.md)
 - 仅交付方案时，设计工单限写对应方案章节或已有方案文档。实施与验收工单引用具体章节，任务日志保存摘要和链接。 [技术方案归档](references/flow-talk.md#技术方案归档)
-- 将[历史文档归并](references/flow-talk.md#历史文档归并)规则纳入开发流程，由根 `AGENTS.md` 引用。新增历史文档按功能保存为 `yyyyMMddHHmmss-功能名称.md`，使用项目时区的首次定稿时间，修订沿用原名。需求、方案和验收结论全文保留在项目 `docs/`，`agent-harness/` 只提供通用规则与入口。同步不自动改名、迁移、删除或重写已有原件和索引。发现旧版仅留摘要时，报告缺口并在获准后恢复全文。
+- 将[历史文档归并](references/flow-talk.md#历史文档归并)规则纳入开发流程，由根 `AGENTS.md` 引用。新增历史文档按功能归档，默认路径为 `docs/archive/yyyyMMddHHmmss-功能名称.md`，使用项目时区的首次定稿时间，修订沿用原名。需求、方案和验收结论全文保留在项目 `docs/`，`agent-harness/` 只提供通用规则与入口。同步不自动改名、迁移、删除或重写已有原件和索引。发现旧版仅留摘要时，报告缺口并在获准后恢复全文。
 - 将[项目文档语言约定](references/flow-talk.md#项目文档和任务记录)合并到目标项目规则。新生成的 `docs/` 文档优先使用简体中文，保留原始 PRD 和版本命名，遵从用户指定语言及项目命名约定。
 - 按[文档目录树](references/flow-talk.md#文档目录树)维护 `docs/README.md`。新建时只写标题和一个纯文本 `tree` 代码块，列出 `docs/` 的一级目录和直属文件并简注用途。将一级条目变动时同步更新目录树的要求写入项目规则。升级时保留已有定制内容。
 - 在目标项目的根 README 或已有材料索引维护[项目文档和任务记录](references/flow-talk.md#项目文档和任务记录)的链接。区分定稿需求中的验收条件、验收记录中的执行证据，以及随项目共享和保留在本地的记录。

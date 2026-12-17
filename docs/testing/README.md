@@ -16,4 +16,4 @@
 - [Web 测试](../../flow-talk-web/docs/testing/README.md)说明依赖恢复、单独执行、覆盖率和浏览器联调。Node.js 版本按 [package.json](../../flow-talk-web/package.json) 的 `engines.node` 选择，缺依赖时在 Web 根运行 `npm ci`。
 - [Server 测试](../../flow-talk-server/docs/testing/README.md)说明 Go 测试发现、覆盖率、MySQL 建表及 Redis 验证。工具链版本按 [go.mod](../../flow-talk-server/go.mod) 选择，测试包范围见 [Makefile](../../flow-talk-server/Makefile)。
 
-必跑用例未发现、被跳过或断言失败时，对应验收项仍待完成。记录实际工作目录、命令、结果和跳过原因。选取测试的依据见[测试画像](../../agent-harness/profiles/testing-profile.md)、[自动化测试需求](<../ARCHIVE/20261211193222-前端与 Go 自动化测试.md#需求与验收>)与[补测方案](<../ARCHIVE/20261211193222-前端与 Go 自动化测试.md#技术方案>)。
+必跑用例未发现、被跳过或断言失败时，对应验收项仍待完成。记录实际工作目录、命令、结果和跳过原因。选取测试的依据见[测试画像](../../agent-harness/profiles/testing-profile.md)、[自动化测试需求](<../archive/20261211193222-前端与 Go 自动化测试.md#需求与验收>)与[补测方案](<../archive/20261211193222-前端与 Go 自动化测试.md#技术方案>)。

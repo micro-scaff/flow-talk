@@ -17,7 +17,7 @@ REQUIRED_FILES = (
     "log/reference/README.md",
 )
 LEGACY_INDEXES = ("docs/requirements/README.md", "docs/design/README.md")
-ITEM_INDEX = "docs/SPEC/README.md"
+ITEM_INDEXES = ("docs/spec/README.md", "docs/SPEC/README.md")
 HTML_BLOCK = re.compile(
     r" {0,3}</?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|"
     r"dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|"
@@ -28,6 +28,16 @@ HTML_BLOCK = re.compile(
 ROLE_SOURCES = Path("agent-harness/agents")
 ROLE_CONFIGS = Path(".codex/agents")
 REQUIRED_ROLE = "tester"
+
+
+def has_item_index(project: Path, relative: str) -> bool:
+    """逐层核对磁盘名称，避免大小写不敏感的系统把 Spec 或 readme.md 当成约定路径。"""
+    path = project
+    for name in Path(relative).parts:
+        if not any(entry.name == name for entry in path.glob("*")):
+            return False
+        path /= name
+    return has_item_section(path)
 
 
 def has_item_section(index: Path) -> bool:
@@ -86,9 +96,9 @@ def check_layout(project: Path) -> list[str]:
         if not (project / relative_path).is_file()
     ]
     missing = [path for path in LEGACY_INDEXES if not (project / path).is_file()]
-    if missing and not has_item_section(project / ITEM_INDEX):
+    if missing and not any(has_item_index(project, path) for path in ITEM_INDEXES):
         problems.append(
-            f"请核对归档入口。按事项归档需在 {ITEM_INDEX} 设置二级标题「## 需求与方案」。"
+            f"请核对归档入口。按事项归档需在 {' 或 '.join(ITEM_INDEXES)} 设置二级标题「## 需求与方案」。"
             f"沿用旧布局时缺少文件：{'、'.join(missing)}"
         )
     roles = sorted(

@@ -7,17 +7,17 @@ Flow Talk 是一款浏览器即时通讯应用。用户可以注册或通过外�
 | 想做什么 | 从这里开始 |
 | --- | --- |
 | 运行项目 | [克隆和更新](#克隆和更新) · [本地启动](#本地启动) |
-| 了解现有功能和规划 | [功能规格](docs/SPEC/README.md) · [更新日志](CHANGELOG.md) · [待办事项](docs/TODO.md) |
-| 理解系统或接入接口 | [系统架构](docs/ARCHITECTURE/README.md) · [HTTP 与 WebSocket](docs/API/README.md) |
-| 提交改动 | [贡献指南](CONTRIBUTING.md) · [开发约定](docs/CONVENTIONS.md) · [项目规则](docs/RULES.md) · [测试指南](docs/TESTING/README.md) |
-| 查需求和设计依据 | [按事项查需求与方案](docs/SPEC/README.md#需求与方案) · [原始 PRD v1.0.0](docs/prd/v1.0.0.md) · [原始 PRD v2.0.0](docs/prd/v2.0.0.md) |
-| 回看历史全文 | [按功能查找需求、方案与验收记录](docs/SPEC/README.md#历史全文) |
+| 了解现有功能和规划 | [功能规格](docs/spec/README.md) · [更新日志](CHANGELOG.md) · [待办事项](docs/TODO.md) |
+| 理解系统或接入接口 | [系统架构](docs/architecture/README.md) · [HTTP 与 WebSocket](docs/api/README.md) |
+| 提交改动 | [贡献指南](CONTRIBUTING.md) · [开发约定](docs/CONVENTIONS.md) · [项目规则](docs/RULES.md) · [测试指南](docs/testing/README.md) |
+| 查需求和设计依据 | [按事项查需求与方案](docs/spec/README.md#需求与方案) · [原始 PRD v1.0.0](docs/prd/v1.0.0.md) · [原始 PRD v2.0.0](docs/prd/v2.0.0.md) |
+| 回看历史全文 | [按功能查找需求、方案与验收记录](docs/spec/README.md#历史全文) |
 | 使用 AI 协作 | [项目 Agent 指南](AGENTS.md) · [开发流程](agent-harness/workflows/development.md) |
 
 ## 主要功能
 
-- [账号与会话权限](docs/SPEC/账号与会话权限.md)涵盖联系人、单聊、群成员管理、管理员权限和设备。
-- [消息与已读](docs/SPEC/消息与已读.md)涵盖附件、撤回、历史记录、搜索、回执和断线恢复。
+- [账号与会话权限](docs/spec/账号与会话权限.md)涵盖联系人、单聊、群成员管理、管理员权限和设备。
+- [消息与已读](docs/spec/消息与已读.md)涵盖附件、撤回、历史记录、搜索、回执和断线恢复。
 
 ## 子项目
 
@@ -64,10 +64,10 @@ npm ci
 npm run dev
 ```
 
-打开终端显示的本地地址。新用户在 `/register` 注册后直接进入工作台，已有账号从 `/login` 登录。用普通窗口和隐私窗口分别登录两个账号，从联系人列表发起单聊。双方都能看到同一条新消息即可确认基础收发正常。断线后的恢复流程见[跨端验收](docs/TESTING/跨端验收.md)。
+打开终端显示的本地地址。新用户在 `/register` 注册后直接进入工作台，已有账号从 `/login` 登录。用普通窗口和隐私窗口分别登录两个账号，从联系人列表发起单聊。双方都能看到同一条新消息即可确认基础收发正常。断线后的恢复流程见[跨端验收](docs/testing/跨端验收.md)。
 
 ## 项目文档和任务记录
 
-每个事项的需求、验收条件与技术方案写在同一页。查阅已归档材料时，可从[历史索引](docs/SPEC/README.md#历史全文)直接打开原文及验收结论。
+每个事项的需求、验收条件与技术方案写在同一页。查阅已归档材料时，可从[历史索引](docs/spec/README.md#历史全文)直接打开原文及验收结论。
 
 可复用的维护经验见 [`log/reference/`](log/reference/README.md)。每次任务的[工单](agent-harness/workflows/development.md#派工)、实测证据和[恢复记录](agent-harness/workflows/logging.md)保存在本地 `log/runs/<任务 ID>/`。

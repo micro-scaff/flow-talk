@@ -467,6 +467,20 @@
           "verification": "逐项核对一级目录和直属文件的名称、大小写和用途。新建目录树不展开子目录，树内无 HTML、链接或表格。确认原有说明、专题索引和归档正文均保留。"
         }
       ]
+    },
+    {
+      "version": "1.17.0",
+      "contentSha256": "649a2d6a4774c769ab56fa3a289ea7eccc8094f0caf6a8e841b3a62df820f68d",
+      "changes": [
+        {
+          "id": "item-documentation",
+          "kind": "instruction",
+          "operation": "update",
+          "path": "docs/spec/README.md",
+          "instruction": "首次生成和跨版本升级按 references/requirements.md 的当前约定核对历史路径要求。新项目在 docs/ 下使用小写目录名，文件名保持原样。在 docs/spec/README.md 的「## 需求与方案」下登记事项，历史资料默认存入 docs/archive/。docs/README.md 的一级 tree 和链接与项目实际路径一致。",
+          "verification": "核对事项索引的二级标题，兼容 docs/SPEC/README.md 或完整的 docs/requirements/README.md 和 docs/design/README.md。保留已有归档目录、原件、文件名和项目定制。升级不自动迁移或创建仅大小写不同的目录。"
+        }
+      ]
     }
   ]
 }

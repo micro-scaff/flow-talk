@@ -19,9 +19,9 @@ python3 -B "$skill_dir/scripts/sync-template.py" preview "$project_root"
 
 新项目的 `docs/README.md` 只包含标题和一个纯文本 `tree` 代码块，列出 `docs/` 下的一级目录和直属文件，简注各自用途。升级时按[文档目录树](skills/project-agent-generator/references/flow-talk.md#文档目录树)增量合并，保留项目已有说明。
 
-新项目按[事项](skills/project-agent-generator/references/requirements.md)归档。在 `docs/SPEC/README.md` 的 `## 需求与方案` 下链接各事项页。旧项目可继续使用完整的 `docs/requirements/README.md` 和 `docs/design/README.md`。仅有普通规格说明时，登记仍会提示缺少的归档入口。
+新项目在 `docs/` 下使用小写目录名，文件名保持原样。在 [事项索引](skills/project-agent-generator/references/requirements.md) `docs/spec/README.md` 的 `## 需求与方案` 下链接各事项页。旧项目可沿用 `docs/SPEC/README.md`，或保留完整的 `docs/requirements/README.md` 和 `docs/design/README.md`。仅有普通规格说明时，登记仍会提示缺少的归档入口。
 
-新归档的历史资料按功能保存为 `yyyyMMddHHmmss-功能名称.md`，前缀取项目时区的首次定稿时间。每页保留该功能的需求、方案和验收结论全文。模板升级保留在用事项、既有文件名、索引和定制内容。若旧资料仅剩摘要，先报告缺口，获准后按[历史文档归并](skills/project-agent-generator/references/flow-talk.md#历史文档归并)恢复全文。
+历史资料按功能归档，默认路径为 `docs/archive/yyyyMMddHHmmss-功能名称.md`，前缀取项目时区的首次定稿时间。每页保留该功能的需求、方案和验收结论全文。模板升级保留在用事项、既有文件名、索引和定制内容。若旧资料仅剩摘要，先报告缺口，获准后按[历史文档归并](skills/project-agent-generator/references/flow-talk.md#历史文档归并)恢复全文。
 
 ## 发布新版本
 
